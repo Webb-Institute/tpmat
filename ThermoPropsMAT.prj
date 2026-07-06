@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<deployment-project plugin="plugin.toolbox" plugin-version="1.0">
+  <configuration build-checksum="" file="${PROJECT_ROOT}/ThermoPropsMAT.prj" location="${PROJECT_ROOT}" name="ThermoPropsMAT" target="target.toolbox" target-name="Package Toolbox">
+    <param.appname>ThermoPropsMAT</param.appname>
+    <param.authnamewatermark>M. Spenser Boyd</param.authnamewatermark>
+    <param.email>sboyd@webb.edu</param.email>
+    <param.company>Webb Institute</param.company>
+    <param.summary>Lean, portable, native-MATLAB thermofluid-property library with a CoolProp-style query interface.</param.summary>
+    <param.description>Retrieve thermodynamic properties from two independent state inputs for 16 fluids (Water/IF97 plus multiparameter Helmholtz EOS models), validated against CoolProp 7.2.0 reference fixtures to within 1%. Entirely native base-MATLAB .m code: no Python, CoolProp, MEX, Java, .NET, web services, or optional toolboxes are required at runtime. Public functions: FluidProps, PropsSI, FluidState, PropsConfig. See docs/USER_GUIDE.md.</param.description>
+    <param.screenshot>${PROJECT_ROOT}/docs/assets/thermopropsmat_icon.png</param.screenshot>
+    <param.version>1.0.0</param.version>
+    <param.output>${PROJECT_ROOT}/ThermoPropsMAT.mltbx</param.output>
+    <param.products.name />
+    <param.products.id />
+    <param.products.version />
+    <param.platforms />
+    <param.guid>3fd053f9-9e1b-418f-adba-51042961966e</param.guid>
+    <param.exclude.filters>tests
+prompts
+tools
+docs/release
+docs/API_AND_UNITS.md
+docs/OWNER_REVIEW.md
+AGENTS.md
+CLAUDE.md
+PROJECT.md
+TASKS.md
+.gitignore
+.gitattributes
+.git
+.claude
+*.mltbx</param.exclude.filters>
+    <param.exclude.pcodedmfiles>true</param.exclude.pcodedmfiles>
+    <param.examples></param.examples>
+    <param.demosxml></param.demosxml>
+    <param.apps></param.apps>
+    <param.registered.apps></param.registered.apps>
+    <param.docs></param.docs>
+    <param.getting.started.guide>${PROJECT_ROOT}/GettingStarted.mlx</param.getting.started.guide>
+    <param.matlabpath.excludes />
+    <param.javaclasspath.excludes />
+    <param.exported.on.package>false</param.exported.on.package>
+    <param.required.addons />
+    <param.matlab.project.id />
+    <param.matlab.project.name />
+    <param.release.start>R2019b</param.release.start>
+    <param.release.end>latest</param.release.end>
+    <param.release.current.only>false</param.release.current.only>
+    <param.compatiblity.windows>true</param.compatiblity.windows>
+    <param.compatiblity.macos>true</param.compatiblity.macos>
+    <param.compatiblity.linux>true</param.compatiblity.linux>
+    <param.compatiblity.matlabonline>true</param.compatiblity.matlabonline>
+    <param.installation.map></param.installation.map>
+    <param.additional.sw.names />
+    <param.additional.sw.licenses />
+    <param.additional.sw.win.url />
+    <param.additional.sw.mac.url />
+    <param.additional.sw.linux.url />
+    <unset>
+      <param.products.name />
+      <param.products.id />
+      <param.products.version />
+      <param.platforms />
+      <param.exclude.pcodedmfiles />
+      <param.examples />
+      <param.demosxml />
+      <param.apps />
+      <param.registered.apps />
+      <param.docs />
+      <param.matlabpath.excludes />
+      <param.javaclasspath.excludes />
+      <param.exported.on.package />
+      <param.required.addons />
+      <param.matlab.project.id />
+      <param.matlab.project.name />
+      <param.installation.map />
+      <param.additional.sw.names />
+      <param.additional.sw.licenses />
+      <param.additional.sw.win.url />
+      <param.additional.sw.mac.url />
+      <param.additional.sw.linux.url />
+    </unset>
+    <fileset.rootdir>
+      <file>${PROJECT_ROOT}</file>
+    </fileset.rootdir>
+    <fileset.rootfiles />
+    <fileset.depfun.included />
+    <fileset.depfun.excluded />
+    <fileset.package />
+    <build-deliverables>
+      <file location="${PROJECT_ROOT}" name="ThermoPropsMAT.mltbx" optional="false">${PROJECT_ROOT}/ThermoPropsMAT.mltbx</file>
+    </build-deliverables>
+  </configuration>
+</deployment-project>

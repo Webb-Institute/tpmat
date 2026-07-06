@@ -1,0 +1,8 @@
+# Treat MATLAB Live Scripts, packaged toolboxes, and images as binary so git
+# never applies end-of-line conversion (which would corrupt these files).
+*.mlx   binary
+*.mltbx binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary

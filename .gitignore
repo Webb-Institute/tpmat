@@ -1,0 +1,25 @@
+# ------------------------------
+# MATLAB toolbox build artifact
+# ------------------------------
+# The committed source of truth is ThermoPropsMAT.prj; the .mltbx is a
+# release artifact attached to GitHub Releases, not committed. Build it
+# with tools/build_toolbox.m.
+*.mltbx
+
+# ------------------------------
+# IDE / Editor Settings
+# ------------------------------
+.vscode/
+
+# ------------------------------
+# Logs / temp files
+# ------------------------------
+*.log
+*.tmp
+*.temp
+
+# ------------------------------
+# OS files
+# ------------------------------
+.DS_Store
+Thumbs.db
