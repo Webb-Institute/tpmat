@@ -15,7 +15,7 @@ fixture-generation tool only and is never called at runtime.
 Two equivalent ways to install; pick one. **Minimum MATLAB release: R2019b.**
 
 **Option A — MATLAB toolbox (recommended for users).** Download
-`ThermoPropsMAT.mltbx` from the [GitHub Releases](https://github.com/SystemsDoctor/thermopropsmat/releases)
+`ThermoPropsMAT.mltbx` from the [GitHub Releases](https://github.com/Webb-Institute/tpmat/releases)
 page and either double-click it in MATLAB or run:
 
 ```matlab
