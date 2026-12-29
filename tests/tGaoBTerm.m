@@ -15,7 +15,8 @@ classdef tGaoBTerm < matlab.unittest.TestCase
 %
 %   The parameters below are representative engineered values, not a real
 %   fluid's — eta negative as in the real Gao data, beta>0 so
-%   w = b + beta*(tau-gamma)^2 stays positive over the test grid.  The derivative identities are parameter-independent, so this
+%   w = b + beta*(tau-gamma)^2 stays positive over the test grid.
+%   The derivative identities are parameter-independent, so this
 %   validates the engine math directly.  The Ammonia CoolProp fixtures
 %   (tAmmonia) cross-check the total alpha^r implicitly.
 %
