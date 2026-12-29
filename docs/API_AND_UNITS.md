@@ -1658,6 +1658,29 @@ IF97 region 5 (high-temperature steam, above ~1073 K) may also be implemented if
 
 Absolute tolerances for near-zero reference values must be proposed by the implementer and approved by the owner before fixture generation.
 
+### Native vs CoolProp audit (development only)
+
+The fixtures check a small set of chosen states. The audit compares the native Helmholtz equation of state with CoolProp on a full `(T,P)` grid, by default 21 × 21 points around the critical point. It covers every registered fluid except Water. It is a manual report, not part of the test suite: it does not pass or fail, and `runtests` does not run it.
+
+1. In MATLAB, export the native grid:
+
+   ```matlab
+   addpath("tpmat"); addpath("tests");
+   f = export_native_grid("R32")
+   ```
+
+2. In a terminal, compare it with CoolProp, using the path from step 1:
+
+   ```
+   pip install CoolProp==7.2.0
+   python tests/audit_native_vs_coolprop.py --native <path>
+   ```
+
+The report gives the worst deviation for `D`, `H`, `S`, `U` and `C`, and lists the points above 1 %. Two things to know when reading it:
+
+- The exporter bypasses the exclusion-band and melting-line guards, so it can report states that `FluidProps` rejects.
+- A single flagged point exactly at the critical point is expected, because `C` diverges there. A cluster of flagged points is a real accuracy gap.
+
 ## 8. MATLAB documentation requirements
 
 Claude shall check implementation choices against official MathWorks documentation for:
