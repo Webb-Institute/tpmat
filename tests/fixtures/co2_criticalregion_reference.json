@@ -1,7 +1,7 @@
 {
   "fixtureSchemaVersion": 1,
   "generatorVersion": "critical-region-1.0",
-  "generatedAt": "2026-12-29T21:29:33.075349+00:00",
+  "generatedAt": "2026-12-29T21:43:15.624759+00:00",
   "referenceLibrary": "CoolProp",
   "referenceLibraryVersion": "7.2.0",
   "fluid": "HEOS::CarbonDioxide",
@@ -6832,6 +6832,5 @@
       "absoluteTolerance": null,
       "regionLabel": "critical_saturation"
     }
-  ],
-  "generationNote": "Single-phase values: CoolProp PT_INPUTS flash for density, then the same AbstractState re-evaluated with DmolarT_INPUTS at that density. The second step matters only near the critical point, where CoolProp 7.2.0 evaluates cp slightly off its converged density after a PT flash. Saturation values: QT_INPUTS / PQ_INPUTS. Inversion cases feed the same states back."
+  ]
 }
