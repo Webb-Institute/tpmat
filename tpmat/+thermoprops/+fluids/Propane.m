@@ -48,8 +48,8 @@ function value = Propane(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %     point to critical point (85.525 K <= Tsat < 369.89 K).  Outside ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-015 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies propane's

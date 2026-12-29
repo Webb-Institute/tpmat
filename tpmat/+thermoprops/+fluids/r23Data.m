@@ -55,7 +55,7 @@ function data = r23Data()
 %   Melting line: CoolProp 7.2.0 "HEOS::R23" declares NO melting line in its
 %   fluid JSON, so no melting/solid-region guard is applied (matching the
 %   backend); the validity envelope still bounds the box.  The low triple-point
-%   temperature (118.02 K) is handled by the TASK-024 saturation-convergence
+%   temperature (118.02 K) is handled by the saturation-convergence
 %   robustness fix already in the shared engine.
 %
 %   See also thermoprops.fluids.R23, thermoprops.fluids.frameworkFluid,
@@ -148,7 +148,7 @@ function data = r23Data()
     % Compressed-liquid molar density to 120 MPa peaks under the cap: the cold
     % dense liquid at 118.02 K / 120 MPa is ~25679 mol/m^3 (measured against
     % CoolProp; rhoc ~ 7520 mol/m^3).
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.

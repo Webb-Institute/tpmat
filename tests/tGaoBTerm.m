@@ -1,5 +1,5 @@
 classdef tGaoBTerm < matlab.unittest.TestCase
-% tGaoBTerm  Verify the Gao "type-B" residual term family (TASK-020).
+% tGaoBTerm  Verify the Gao "type-B" residual term family.
 %
 %   Exercises the gaoB branch added to thermoprops.helmholtz.alphaRDerivs.
 %   The term is
@@ -13,12 +13,11 @@ classdef tGaoBTerm < matlab.unittest.TestCase
 %   of (delta,tau) points, and confirms the family is additive and properly
 %   guarded (a data struct without a gaoB substruct is unaffected).
 %
-%   No consuming fluid exists yet (Ammonia is TASK-014); the parameters below
-%   are representative engineered values — eta negative as in the real Gao
-%   data, beta>0 so w = b + beta*(tau-gamma)^2 stays positive over the test
-%   grid.  The derivative identities are parameter-independent, so this
-%   validates the engine math directly.  Once Ammonia ships, its CoolProp
-%   fixtures cross-check the total alpha^r implicitly.
+%   The parameters below are representative engineered values, not a real
+%   fluid's — eta negative as in the real Gao data, beta>0 so
+%   w = b + beta*(tau-gamma)^2 stays positive over the test grid.  The derivative identities are parameter-independent, so this
+%   validates the engine math directly.  The Ammonia CoolProp fixtures
+%   (tAmmonia) cross-check the total alpha^r implicitly.
 %
 %   No Python is invoked.
 %

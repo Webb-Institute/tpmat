@@ -1,5 +1,5 @@
 function demoAir()
-% demoAir  Manual sampler for the native Air model (TASK-009).
+% demoAir  Manual sampler for the native Air model.
 %
 %   A hands-on script that exercises FluidProps for Air across the implemented
 %   single-phase surface (Lemmon 2000 pseudo-pure Helmholtz EOS).  It is NOT
@@ -92,7 +92,7 @@ function demoAir()
               @() FluidProps("Q", "T", 300, "P", 1e6, "Air"));
     showError("Quality input pair (P,Q)", ...
               @() FluidProps("D", "P", 1e5, "Q", 0.5, "Air"));
-    showError("Inversion pair (P,H) — TASK-011", ...
+    showError("Inversion pair (P,H)", ...
               @() FluidProps("T", "P", 1e6, "H", 4e5, "Air"));
     showError("Below temperature range (50 K)", ...
               @() FluidProps("D", "T", 50, "P", 1e6, "Air"));

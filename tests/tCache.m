@@ -1,9 +1,9 @@
 classdef tCache < matlab.unittest.TestCase
-% tCache  Unit tests for the TASK-034 memoization cache (default ON since 2026-06-30).
+% tCache  Unit tests for the memoization cache (default ON since 2026-06-30).
 %
 %   Covers:
 %     - Default on: PropsConfig("getCache") is true after reset; a query
-%       populates the store. (TASK-034 originally shipped this default off;
+%       populates the store. (It originally shipped default off;
 %       the owner switched the default on 2026-06-30.)
 %     - PropsConfig setCache/getCache round-trip (and persistence to config.json).
 %     - Cache hit returns a value bit-identical to the cold (uncached) call.

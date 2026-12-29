@@ -143,7 +143,7 @@ function data = isobutaneData()
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % Compressed-liquid molar density to 35 MPa peaks well under the cap
     % (rhoc ~3880 mol/m^3; the dense liquid stays below ~16000 mol/m^3).
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.  Dense profiling point 450 K / 20 MPa: iterations 8 -> 7.

@@ -1,15 +1,15 @@
 classdef tPerfCaching < matlab.unittest.TestCase
-% tPerfCaching  Unit tests for the TASK-044 per-call overhead reductions.
+% tPerfCaching  Unit tests for the per-call overhead reductions.
 %
 %   Covers:
 %     - thermoprops.fluidRegistry() is memoized: a fresh build (after
 %       "clearCache") returns a struct array identical (isequal) to the
-%       cached value, and each entry's precomputed aliasesUpper (O4) matches
+%       cached value, and each entry's precomputed aliasesUpper matches
 %       upper(aliases).
-%     - thermoprops.unitDefinitions() is memoized the same way (O2).
+%     - thermoprops.unitDefinitions() is memoized the same way.
 %     - "clearCache" forces a rebuild that reproduces identical content.
 %     - FluidProps/PropsSI numeric output is unaffected by the hoisted
-%       per-key conversion factors (O3): SI and USCS scalar/vector calls match
+%       per-key conversion factors: SI and USCS scalar/vector calls match
 %       known values to the existing 1% fixture tolerance and to each other.
 %     - Lightweight timing sanity check: repeated cached calls complete well
 %       under a generous wall-clock bound (not a strict perf regression gate;
@@ -33,7 +33,7 @@ classdef tPerfCaching < matlab.unittest.TestCase
     methods (Test)
 
         % =====================================================================
-        % thermoprops.fluidRegistry caching (O1) + alias index (O4)
+        % thermoprops.fluidRegistry caching + alias index
         % =====================================================================
 
         function testFluidRegistryCachedCallReturnsIdenticalValue(tc)
@@ -76,7 +76,7 @@ classdef tPerfCaching < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % thermoprops.unitDefinitions caching (O2)
+        % thermoprops.unitDefinitions caching
         % =====================================================================
 
         function testUnitDefinitionsCachedCallReturnsIdenticalValue(tc)
@@ -95,11 +95,11 @@ classdef tPerfCaching < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % FluidProps numeric output unaffected by hoisted conversion (O3)
+        % FluidProps numeric output unaffected by hoisted conversion
         % =====================================================================
 
         function testHoistedConversionMatchesUSCSScalarRoundTrip(tc)
-            % SI reference, then the equivalent USCS call (TASK-036 mechanism);
+            % SI reference, then the equivalent USCS call;
             % both must agree to floating-point precision via the round trip.
             hSI = FluidProps("H", "T", 500, "P", 1.0e6, "Water");
             hUSCS = FluidProps("H", "T", 500 * 9/5, "P", 1.0e6 / 6894.757, "Water", "US");

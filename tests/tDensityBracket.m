@@ -1,5 +1,5 @@
 function tests = tDensityBracket
-% tDensityBracket  TASK-033 regression: the tightened supercritical density
+% tDensityBracket  Regression: the tightened supercritical density
 % bracket (two-sided seed expansion in thermoprops.helmholtz.densityTPsat /
 % densityTP) must recover the IDENTICAL molar-density root as a full-range
 % [1e-9, rhoMax] bracket.  The supercritical isotherm p(rho) is monotonic, so

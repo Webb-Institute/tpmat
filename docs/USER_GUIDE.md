@@ -223,7 +223,7 @@ properties.
 behavior switch — with one exception.** Of the two settings it persists:
 
 - **`unitSystem` has no automatic effect on any property call.** `FluidProps`,
-  `FluidState`, and `PropsSI` never read `PropsConfig` (§4.1–§4.3; TASK-036).
+  `FluidState`, and `PropsSI` never read `PropsConfig` (§4.1–§4.3).
   Setting it only stores a value you can retrieve and pass explicitly; it does
   not change what `"SI"` (the default) or an omitted 7th argument does anywhere.
   If you want one unit-system choice to apply across a whole script without

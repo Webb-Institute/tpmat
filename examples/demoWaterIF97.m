@@ -1,5 +1,5 @@
 function demoWaterIF97()
-% demoWaterIF97  Manual sampler for the native Water/IF97 model (TASK-004).
+% demoWaterIF97  Manual sampler for the native Water/IF97 model.
 %
 %   A hands-on script that exercises FluidProps for Water across every major
 %   region of the IAPWS-IF97 surface.  It is NOT a unit test (no pass/fail
@@ -13,8 +13,8 @@ function demoWaterIF97()
 %   Supported input pairs (per fluidRegistry): (T,P) single phase, (P,Q)
 %   saturation/two-phase.  Single-phase validity: 273.15 <= T <= 1073.15 K,
 %   0 < P <= 100 MPa.  Two-phase via (P,Q) is limited to Tsat <= 623.15 K
-%   (P up to ~16.529 MPa); above that the saturated endpoints are out of the
-%   TASK-004 scope.
+%   (P up to ~16.529 MPa); above that the saturated endpoints are outside
+%   the range this demo covers.
 %
 %   Output units are SI (K, Pa, kg/m^3, J/kg, J/(kg*K)).  The calls below
 %   omit the optional unitSystem argument, so they always use SI;

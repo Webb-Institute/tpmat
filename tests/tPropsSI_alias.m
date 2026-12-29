@@ -1,8 +1,8 @@
 classdef tPropsSI_alias < matlab.unittest.TestCase
-% tPropsSI_alias  Tests for the PropsSI SI-only compatibility alias (TASK-035/036).
+% tPropsSI_alias  Tests for the PropsSI SI-only compatibility alias.
 %
 %   FluidProps is the primary entry point; its unit system is chosen per call by
-%   the optional 7th argument (default SI), independent of PropsConfig (TASK-036).
+%   the optional 7th argument (default SI), independent of PropsConfig.
 %   PropsSI is retained as a thin CoolProp-style alias that forwards to
 %   FluidProps(..., "SI"), so it ALWAYS operates in SI and never reads or mutates
 %   the PropsConfig session setting.

@@ -1,5 +1,5 @@
 function value = solvePair(spec, outputKey, key1, value1, key2, value2)
-% thermoprops.inversion.solvePair  Fluid-agnostic input-pair inversion (TASK-011).
+% thermoprops.inversion.solvePair  Fluid-agnostic input-pair inversion.
 %
 %   value = thermoprops.inversion.solvePair(spec, outputKey, ...
 %                                           key1, value1, key2, value2)
@@ -11,7 +11,7 @@ function value = solvePair(spec, outputKey, key1, value1, key2, value2)
 %                           (nested 1-D solve, outer variable P),
 %   by numerically inverting the fluid's verified forward (T,P) -> properties
 %   evaluator, then returns the requested output.  This generalizes the
-%   machinery proven inside Water/IF97 (TASK-006) so that no per-fluid module
+%   machinery proven inside Water/IF97 so that no per-fluid module
 %   re-implements inversion.  Water keeps its own internal copy (its dome
 %   handoff is IF97-specific); consolidation is a separate owner decision.
 %
@@ -41,7 +41,8 @@ function value = solvePair(spec, outputKey, key1, value1, key2, value2)
 %   * Single-phase only.  This layer never constructs two-phase mixture
 %     states; a constraint value that falls inside the fluid's two-phase
 %     region finds no single-phase root and raises ThermoPropsMAT:OutOfRange.
-%     (The generic saturation/two-phase handoff is TASK-012 scope.)
+%     (The full-dome driver, thermoprops.fluids.frameworkFluid, handles
+%     saturation and two-phase states.)
 %   * At fixed T the liquid branch (above the bubble/saturation pressure) is
 %     searched FIRST, so e.g. (T,H) resolves to the compressed-liquid pressure
 %     where liquid and gas values could both match (the Water sec. 4c lesson).

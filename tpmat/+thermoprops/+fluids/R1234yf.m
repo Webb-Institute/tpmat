@@ -52,8 +52,8 @@ function value = R1234yf(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %     (220 K <= Tsat < 367.85 K).  At/above the critical point and the immediate
 %     near-critical region (merged density roots) -> ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-019 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies R1234yf's data

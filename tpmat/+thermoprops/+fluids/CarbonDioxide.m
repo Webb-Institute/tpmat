@@ -57,8 +57,8 @@ function value = CarbonDioxide(outputKey, inputKey1, inputValue1, inputKey2, inp
 %                                            matches the inversion inputs
 %     ThermoPropsMAT:NoImplementedModel    – cp (C) requested on the dome
 %
-%   Implementation note (TASK-021)
-%   ------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies CO2's data

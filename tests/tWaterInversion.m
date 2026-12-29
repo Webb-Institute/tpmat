@@ -1,5 +1,5 @@
 classdef tWaterInversion < matlab.unittest.TestCase
-% tWaterInversion  Phase-1 input-pair inversion tests for Water/IF97 (TASK-006).
+% tWaterInversion  Phase-1 input-pair inversion tests for Water/IF97.
 %
 %   Covers the eight 1-D-anchored pairs (one of T or P given, plus a constraint
 %   in {D,H,S,U}): (P,H) (P,S) (P,U) (P,D) and (T,D) (T,H) (T,S) (T,U).
@@ -186,7 +186,7 @@ function tf = skipForInversion(c)
 % (T,X)->P and (P,D)->T are ill-conditioned: the recovered STATE is
 % self-consistent (X matches to ~5 digits) yet the recovered anchor cannot be
 % pinned to 1%.  This is the documented conditioning limit — docs/API_AND_UNITS.md
-% §4c and the TASK-006 owner note on liquid (T,X)->P conditioning.
+% §4c.
     tf = string(c.regionLabel) == "near_triple_liquid";
 end
 

@@ -1,5 +1,5 @@
 classdef tAir < matlab.unittest.TestCase
-% tAir  Validation tests for the native Air model (TASK-009).
+% tAir  Validation tests for the native Air model.
 %
 %   Validates thermoprops.fluids.Air (Lemmon 2000 pseudo-pure Helmholtz EOS,
 %   evaluated through the data-driven thermoprops.helmholtz engine) on three
@@ -153,7 +153,7 @@ classdef tAir < matlab.unittest.TestCase
         end
 
         function testNonConstraintPairsUnsupported(tc)
-            % Anchored/two-unknown pairs are supported via the TASK-011
+            % Anchored/two-unknown pairs are supported via the
             % fluid-agnostic layer (see tAirInversion); pairs using C (an
             % output-only key) must still fail clearly.
             tc.verifyError(@() PropsSI("D", "T", 300.0, "C", 1005.0, "Air"), ...
@@ -186,7 +186,7 @@ classdef tAir < matlab.unittest.TestCase
                 c = cases(k);
                 iv1 = thermoprops.convertOutputFromSI(c.inputKey1, c.inputValue1, "US");
                 iv2 = thermoprops.convertOutputFromSI(c.inputKey2, c.inputValue2, "US");
-                % USCS selected via the FluidProps per-call 7th argument (TASK-036).
+                % USCS selected via the FluidProps per-call 7th argument.
                 got = FluidProps(c.outputKey, c.inputKey1, iv1, c.inputKey2, iv2, "Air", "US");
                 exp = thermoprops.convertOutputFromSI(c.outputKey, c.expectedValue, "US");
                 tc.verifyEqual(got, exp, "RelTol", c.relativeTolerance, sprintf( ...
