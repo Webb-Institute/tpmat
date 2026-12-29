@@ -61,9 +61,11 @@ function value = solvePair(spec, outputKey, key1, value1, key2, value2)
     if any(k == "P") && any(ismember(k, consts))
         [aVal, cKey, cVal] = pickAnchor(key1, value1, key2, value2, "P");
         st = solveAnchored(spec, "P", aVal, cKey, cVal);
+        if ~matchesInput(st, cKey, cVal), raiseNoState(spec, "P", aVal, cKey, cVal); end
     elseif any(k == "T") && any(ismember(k, consts))
         [aVal, cKey, cVal] = pickAnchor(key1, value1, key2, value2, "T");
         st = solveAnchored(spec, "T", aVal, cKey, cVal);
+        if ~matchesInput(st, cKey, cVal), raiseNoState(spec, "T", aVal, cKey, cVal); end
     elseif all(ismember(k, consts)) && k(1) ~= k(2)
         st = solveTwoUnknown(spec, string(key1), value1, string(key2), value2);
     else
@@ -100,6 +102,14 @@ function value = propFromState(spec, out, st)
             spec.name, out, strjoin(string(fieldnames(st)), ", "));
     end
     value = st.(char(out));
+end
+
+function ok = matchesInput(st, key, val)
+% True when the recovered state reproduces the requested constraint.  fzero can
+% also stop on a jump (unresolved phase change, or an excluded band inside the
+% bracket), where the state it returns does not satisfy the input; such a state
+% must be reported as "no state", not returned.
+    ok = abs(st.(char(key)) - val) <= 1e-5 * max(1, abs(val));
 end
 
 function st = stateAt(spec, T, P)
@@ -290,7 +300,28 @@ function st = solve2D(spec, innerKey, innerVal, matchKey, matchVal)
         if isfinite(a) && isfinite(b) && a * b < 0
             Pstar = fzero(r, [grid(i), grid(i + 1)]);
             st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
-            return
+            if matchesInput(st, innerKey, innerVal) && matchesInput(st, matchKey, matchVal)
+                return
+            end
+        end
+    end
+    % Second pass: a root can sit between a finite point and a neighbour with no
+    % single-phase state (typically just above the dome, near the critical
+    % point).  Refine toward that boundary.
+    for i = 1:numel(grid) - 1
+        a = vals(i);  b = vals(i + 1);
+        if isfinite(b) && ~isfinite(a)
+            [ok, Pstar] = nanEdgeBracket(r, grid(i), grid(i + 1), b);
+        elseif isfinite(a) && ~isfinite(b)
+            [ok, Pstar] = nanEdgeBracket(r, grid(i + 1), grid(i), a);
+        else
+            ok = false;
+        end
+        if ok
+            st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
+            if matchesInput(st, innerKey, innerVal) && matchesInput(st, matchKey, matchVal)
+                return
+            end
         end
     end
     error("ThermoPropsMAT:OutOfRange", ...
