@@ -98,8 +98,8 @@ cp_n2 = FluidProps("C", "T", 200, "P", 2.0e6, "Nitrogen")        % nitrogen cp
 % * No transport properties (viscosity, thermal conductivity) yet.
 % * No cycle/process functions inside the library. The examples/ folder has
 %   demonstration scripts, but cycles are not part of the shipped tpmat/ code.
-% * CO2 has a near-critical exclusion band, and R134a a near-critical
-%   saturation cap, where states raise OutOfRange (see the User Guide section 8).
+% * CO2 has a tiny critical-point guard (2 mK by 400 Pa), and R134a a
+%   near-critical saturation cap, where states raise OutOfRange (see the User Guide section 8).
 % * The liquid (T,X) -> P direction for X in {H,S,U} is ill-conditioned; prefer
 %   the (P,X) direction or a pair that includes D or S.
 % * PropsConfig stores a unit-system value but no property call reads it

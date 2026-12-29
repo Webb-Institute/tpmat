@@ -7,16 +7,16 @@ classdef tCO2 < matlab.unittest.TestCase
 %
 %   1. Reference fixtures — all CoolProp "HEOS::CarbonDioxide" cases in
 %      tests/fixtures/co2_spanwagner1996_reference.json through the public
-%      PropsSI chain at the owner-approved <=1% band.  EVERY fixture point lies
-%      outside the near-critical exclusion band, where the truncated EOS
-%      (nonanalytic critical-region terms omitted) matches CoolProp to <=1%.
+%      PropsSI chain at the owner-approved <=1% band, plus the critical-region
+%      cases (296-316 K, 6.6-10 MPa, top of the dome) in
+%      tests/fixtures/co2_criticalregion_reference.json at 1e-6 relative.
 %
 %   2. Literal CoolProp anchors — hardcoded CoolProp 7.2.0 values that guard
 %      the coefficient transcription independently of the JSON file, including
 %      the IIR reference-state datum.
 %
-%   3. Near-critical exclusion band — states inside the band raise OutOfRange
-%      for all queries; states just outside it succeed.
+%   3. Critical region — residual derivatives including the nonanalytic terms,
+%      and the small critical-point guard that still raises OutOfRange.
 %
 %   4. Quality / two-phase contract — Q output, two-phase handoff, single-phase
 %      Q = NaN, cp undefined on the dome.
@@ -44,31 +44,13 @@ classdef tCO2 < matlab.unittest.TestCase
         % 1. CoolProp "HEOS::CarbonDioxide" fixture cases through PropsSI (SI)
         % =================================================================
         function testFixtureCases(tc)
-            data = loadFixture(tc);
-            tc.assertEqual(string(data.fluid), "HEOS::CarbonDioxide");
-            cases = data.cases;
-            tc.assertNotEmpty(cases);
+            verifyFixture(tc, "co2_spanwagner1996_reference.json");
+        end
 
-            for k = 1:numel(cases)
-                c = cases(k);
-                got = PropsSI(c.outputKey, c.inputKey1, c.inputValue1, ...
-                              c.inputKey2, c.inputValue2, "CarbonDioxide");
-
-                relTol = c.relativeTolerance;
-                absTol = c.absoluteTolerance;          % [] when JSON null
-                relErr = abs(got - c.expectedValue) / abs(c.expectedValue);
-                absErr = abs(got - c.expectedValue);
-                if ~isempty(absTol)
-                    pass = (relErr <= relTol) || (absErr <= absTol);
-                else
-                    pass = relErr <= relTol;
-                end
-
-                tc.verifyTrue(pass, sprintf( ...
-                    "Fixture case '%s' out of tolerance: got=%.10g, exp=%.10g, " + ...
-                    "relErr=%.3e (relTol=%.1e)", ...
-                    string(c.id), got, c.expectedValue, relErr, relTol));
-            end
+        function testCriticalRegionFixtureCases(tc)
+            % Forward, saturation and inversion states in the region that needs
+            % the nonanalytic terms (cp up to ~5e7 J/(kg*K) here).
+            verifyFixture(tc, "co2_criticalregion_reference.json");
         end
 
         % =================================================================
@@ -91,26 +73,68 @@ classdef tCO2 < matlab.unittest.TestCase
         end
 
         % =================================================================
-        % 3. Near-critical exclusion band (nonanalytic terms omitted)
+        % 3. Critical region (nonanalytic terms) and the critical-point guard
         % =================================================================
-        function testCriticalBandOutOfRange(tc)
-            % Inside the band (296-316 K AND 6.6-10.0 MPa): all queries fail.
-            tc.verifyError(@() PropsSI("D","T",305,"P",8e6,"CarbonDioxide"), ...
-                "ThermoPropsMAT:OutOfRange");
-            tc.verifyError(@() PropsSI("C","T",300,"P",7.4e6,"CarbonDioxide"), ...
-                "ThermoPropsMAT:OutOfRange");
-            % Saturation whose (Tsat,psat) lands in the band also fails.
-            tc.verifyError(@() PropsSI("H","T",302,"Q",0.5,"CarbonDioxide"), ...
-                "ThermoPropsMAT:OutOfRange");
+        function testResidualDerivativesHighPrecision(tc)
+            % alpha^r and its derivatives against 60-digit numerical
+            % differentiation of the published functional form (all 42 terms).
+            % delta = 1 exercises the point where a form dividing by delta-1
+            % would return NaN.
+            % Columns: delta tau  ar  ar_d  ar_dd  ar_t  ar_tt  ar_dt
+            ref = [ ...
+                0.9  1.01  -0.9299784478048 -0.7926673768912 0.5093382090353 -2.337131118555 -19.60869193355 -2.35563951608
+                1.05 0.999 -1.015363758523  -0.7017677156439 0.430836837781  -2.472218271511 -6.948304700167 -1.561315377294
+                1.0  0.98  -0.9351171595998 -0.6919762165857 0.423581668604  -2.313909990328 -3.137731286121 -1.689557811693
+                1.3  0.97  -1.096897910912  -0.5587096146449 0.3764878060898 -2.768688274882 -2.109273910769 -1.582397916853
+                0.6  1.03  -0.7018547434218 -1.003335951372  0.4954883969298 -1.698992115581 -6.993680373379 -3.142830501291];
+            data = thermoprops.fluids.co2Data();
+            for k = 1:size(ref, 1)
+                got = cell(1, 6);
+                [got{:}] = thermoprops.helmholtz.alphaRDerivs(data, ref(k,1), ref(k,2));
+                tc.verifyEqual([got{:}], ref(k, 3:8), "RelTol", 1e-10, ...
+                    sprintf("delta = %g, tau = %g", ref(k,1), ref(k,2)));
+            end
         end
 
-        function testJustOutsideBandSucceeds(tc)
-            % Just below the band pressure: supercritical query succeeds.
-            v = PropsSI("D","T",305,"P",6.0e6,"CarbonDioxide");
-            tc.verifyGreaterThan(v, 0);
-            % Just above the band temperature.
-            w = PropsSI("D","T",320,"P",8e6,"CarbonDioxide");
-            tc.verifyGreaterThan(w, 0);
+        function testResidualFiniteAtCriticalPoint(tc)
+            % Delta = 0 exactly: no NaN/Inf, and p(Tc, rhoc) = pc of the EOS.
+            data = thermoprops.fluids.co2Data();
+            st = thermoprops.helmholtz.propsTRho(data, data.Tc_K, data.rhoc_molm3);
+            tc.verifyEqual(st.P, 7377298.373, "RelTol", 1e-9);
+            tc.verifyTrue(all(isfinite([st.H, st.S, st.U])));
+        end
+
+        function testCriticalPointGuard(tc)
+            % 304.127-304.129 K AND 7.3771-7.3775 MPa: all queries fail.
+            oor = "ThermoPropsMAT:OutOfRange";
+            tc.verifyError(@() PropsSI("D","T",304.1282,"P",7.3773e6,"CarbonDioxide"), oor);
+            tc.verifyError(@() PropsSI("C","T",304.128,"P",7.3772e6,"CarbonDioxide"), oor);
+            tc.verifyError(@() PropsSI("H","T",304.128,"Q",0.5,"CarbonDioxide"), oor);
+            % The last ~20 Pa below pc has no usable saturation bracket.
+            tc.verifyError(@() PropsSI("T","P",7377295,"Q",0.5,"CarbonDioxide"), oor);
+            % A two-phase enthalpy at that pressure must not come back as a
+            % single-phase state.
+            tc.verifyError(@() PropsSI("D","P",7377295,"H",332e3,"CarbonDioxide"), oor);
+        end
+
+        function testTwoPhaseHandoffNearCritical(tc)
+            % (P,X) inside the dome 0.1 K below Tc recovers T and Q.
+            T = 304.0;  Q = 0.4;
+            P = PropsSI("P","T",T,"Q",Q,"CarbonDioxide");
+            for X = ["D","H","S","U"]
+                Xv = PropsSI(X,"T",T,"Q",Q,"CarbonDioxide");
+                tc.verifyEqual(PropsSI("Q","P",P,X,Xv,"CarbonDioxide"), Q, "AbsTol", 1e-4, X);
+                tc.verifyEqual(PropsSI("T","P",P,X,Xv,"CarbonDioxide"), T, "RelTol", 1e-8, X);
+            end
+        end
+
+        function testTwoUnknownNearCritical(tc)
+            T = 306;  P = 8e6;
+            D = PropsSI("D","T",T,"P",P,"CarbonDioxide");
+            H = PropsSI("H","T",T,"P",P,"CarbonDioxide");
+            S = PropsSI("S","T",T,"P",P,"CarbonDioxide");
+            tc.verifyEqual(PropsSI("T","H",H,"S",S,"CarbonDioxide"), T, "RelTol", 1e-5);
+            tc.verifyEqual(PropsSI("P","D",D,"H",H,"CarbonDioxide"), P, "RelTol", 1e-5);
         end
 
         % =================================================================
@@ -237,9 +261,33 @@ end
 % =========================================================================
 % Local helpers
 % =========================================================================
-function data = loadFixture(tc)
+function verifyFixture(tc, fileName)
     here  = fileparts(mfilename("fullpath"));
-    fpath = fullfile(here, "fixtures", "co2_spanwagner1996_reference.json");
+    fpath = fullfile(here, "fixtures", fileName);
     tc.assertTrue(isfile(fpath), "Fixture file not found: " + fpath);
     data = jsondecode(fileread(fpath));
+    tc.assertEqual(string(data.fluid), "HEOS::CarbonDioxide");
+    cases = data.cases;
+    tc.assertNotEmpty(cases);
+
+    for k = 1:numel(cases)
+        c = cases(k);
+        got = PropsSI(c.outputKey, c.inputKey1, c.inputValue1, ...
+                      c.inputKey2, c.inputValue2, "CarbonDioxide");
+
+        relTol = c.relativeTolerance;
+        absTol = c.absoluteTolerance;          % [] when JSON null
+        relErr = abs(got - c.expectedValue) / abs(c.expectedValue);
+        absErr = abs(got - c.expectedValue);
+        if ~isempty(absTol)
+            pass = (relErr <= relTol) || (absErr <= absTol);
+        else
+            pass = relErr <= relTol;
+        end
+
+        tc.verifyTrue(pass, sprintf( ...
+            "Fixture case '%s' out of tolerance: got=%.10g, exp=%.10g, " + ...
+            "relErr=%.3e (relTol=%.1e)", ...
+            string(c.id), got, c.expectedValue, relErr, relTol));
+    end
 end

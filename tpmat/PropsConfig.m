@@ -3,21 +3,26 @@ function varargout = PropsConfig(action, value)
 %
 %   config = PropsConfig("get")
 %       Returns the current configuration as a struct:
-%         config.unitSystem  – "SI" (default) or "US"
+%         config.unitSystem    – "SI" (default) or "US"
+%         config.cacheEnabled  – logical memoization flag (default true)
 %
 %   PropsConfig("setUnitSystem", unitSystem)
-%       Sets the active unit system.
+%       Stores a preferred unit system for later retrieval with "get".
 %         unitSystem  – "SI" or "US"
 %       The setting is persisted to disk and cached in memory.
-%       In SI mode:   PropsSI values are in SI units (K, Pa, J/kg, …).
-%       In US mode:   PropsSI values are in US customary (USCS) units
-%                     (degR, psia, Btu/lbm, …).
-%                     Temperature uses absolute Rankine (degR), not Fahrenheit.
+%       It does NOT change the units of any property call: PropsSI is always
+%       SI, and FluidProps and FluidState use SI unless "US" is passed as their
+%       trailing unitSystem argument.  To apply the stored value, pass it:
+%         FluidProps(..., PropsConfig("get").unitSystem)
+%       "SI" selects K, Pa, J/kg, …; "US" selects US customary (USCS) units
+%       (degR, psia, Btu/lbm, …).  US temperature is absolute Rankine (degR),
+%       not Fahrenheit.
+%       Calling this also clears the in-memory result cache.
 %
 %   PropsConfig("reset")
-%       Restores the default SI configuration, removes any persisted config file,
-%       and clears the in-session cache.  Subsequent calls behave as on a fresh
-%       install.
+%       Restores the default configuration (SI, memoization on), removes any
+%       persisted config file, and clears the in-session config and result
+%       caches.  Subsequent calls behave as on a fresh install.
 %
 %   PropsConfig("setCache", true | false)
 %       Enables or disables memoization of repeated identical property lookups
@@ -47,7 +52,7 @@ function varargout = PropsConfig(action, value)
 %     PropsConfig("reset")
 %     cfg = PropsConfig("get")          % cfg.unitSystem == "SI"
 %
-%   See also PropsSI
+%   See also FluidProps, FluidState, PropsSI
 
     arguments
         action (1,1) string
@@ -125,7 +130,7 @@ function varargout = PropsConfig(action, value)
 
         case "reset"
             % Remove the persisted config file so the next read returns the
-            % factory default (SI, cache off) without any file present.
+            % factory default (SI, cache on) without any file present.
             configPath = fullfile(prefdir, "ThermoPropsMAT", "config.json");
             if isfile(configPath)
                 delete(configPath);

@@ -16,14 +16,14 @@ function demoWaterIF97()
 %   (P up to ~16.529 MPa); above that the saturated endpoints are out of the
 %   TASK-004 scope.
 %
-%   Output units are SI (K, Pa, kg/m^3, J/kg, J/(kg*K)).  Switch the whole
-%   library to USCS by calling  PropsConfig("setUnitSystem","US")  first;
-%   then the inputs/outputs below would be interpreted in USCS instead.
+%   Output units are SI (K, Pa, kg/m^3, J/kg, J/(kg*K)).  The calls below
+%   omit the optional unitSystem argument, so they always use SI;
+%   PropsConfig("setUnitSystem","US") does not change them.  For US customary
+%   (USCS) units, pass "US" as the 7th argument of each FluidProps call and
+%   give the inputs in degR and psia.
 
     fprintf("\n=== ThermoPropsMAT Water/IF97 manual sampler ===\n");
-    cfg = thermoprops.getConfig();
-    fprintf("Active unit system: %s\n", cfg.unitSystem);
-    fprintf("(values below are stated assuming SI mode)\n");
+    fprintf("Unit system: SI (all inputs and outputs below)\n");
 
     % -------------------------------------------------------------------------
     % 1. Single-phase (T,P) lookups, one per major region.

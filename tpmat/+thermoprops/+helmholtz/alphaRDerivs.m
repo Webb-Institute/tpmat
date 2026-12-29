@@ -32,6 +32,13 @@ function [ar, ar_d, ar_dd, ar_t, ar_tt, ar_dt] = alphaRDerivs(data, delta, tau)
 %   NOT a Gaussian.  The gaoB substruct has equal-length arrays
 %   N, d, t, eta, eps, beta, gamma, b.  Fluids without it (Air/N2/CO2 and the
 %   power-only refrigerants) skip the loop and are unaffected.
+%   Nonanalytic critical-region terms (optional; present only when data.residual
+%   carries the nonAnalytic substruct: CarbonDioxide/Span-Wagner-1996):
+%     A : N * Delta^b * delta * exp(-C*(delta-1)^2 - D*(tau-1)^2)
+%         Delta = theta^2 + B*((delta-1)^2)^a
+%         theta = (1-tau) + A*((delta-1)^2)^(1/(2*beta))
+%   The nonAnalytic substruct has equal-length arrays N, a, b, beta, A, B, C, D.
+%   Fluids without it skip the loop and are unaffected.
 %
 %   Source basis (Air, poly/exp): Lemmon, Jacobsen, Penoncello & Friend (2000),
 %   J. Phys. Chem. Ref. Data 29(3), 331-385 — Eq. (26) (alpha^r) and its
@@ -41,6 +48,9 @@ function [ar, ar_d, ar_dd, ar_t, ar_tt, ar_dt] = alphaRDerivs(data, delta, tau)
 %   (2000), J. Phys. Chem. Ref. Data 29(6), 1361-1433 — the Gaussian
 %   (bell-shaped) term group of the nitrogen reference equation of state, and
 %   its standard delta/tau derivatives (see thermoprops.fluids.nitrogenData).
+%   Source basis (nonanalytic family): Span & Wagner (1996), J. Phys. Chem. Ref.
+%   Data 25(6), 1509-1596, the last three terms of the CO2 residual (their
+%   derivatives are written here in a form without division by delta-1).
 %
 %   See also thermoprops.helmholtz.alpha0Derivs, thermoprops.helmholtz.propsTRho
 
@@ -157,6 +167,73 @@ function [ar, ar_d, ar_dd, ar_t, ar_tt, ar_dt] = alphaRDerivs(data, delta, tau)
             ar_t  = ar_t  + base * Dtau;
             ar_tt = ar_tt + base * (Dtau^2 - t / tau^2 + q2);
             ar_dt = ar_dt + base * Ddel * Dtau;
+        end
+    end
+
+    % --- Nonanalytic critical-region terms, if present ----------------------
+    % A = N * W * g,  W = Delta^b,  g = delta*exp(-C*x^2 - D*u^2),
+    % with x = delta-1, u = tau-1, m = 1/beta:
+    %   theta = -u + A*|x|^m               Delta = theta^2 + B*|x|^(2a)
+    % Every power of |x| below has a positive exponent (m > 2, a > 1), so the
+    % derivatives are finite at x = 0 with no division by x.  The only singular
+    % point is the critical point itself (x = u = 0, Delta = 0): there W and its
+    % first derivatives are 0 and the second derivatives diverge (physically,
+    % cv and cp -> Inf), so the term is skipped to keep P, H, S, U finite.
+    if isfield(res, "nonAnalytic")
+        na = res.nonAnalytic;
+        x  = delta - 1;
+        u  = tau - 1;
+        ax = abs(x);
+        sx = sign(x);
+        for k = 1:numel(na.N)
+            a = na.a(k);
+            b = na.b(k);
+            m = 1 / na.beta(k);
+            A = na.A(k);
+            B = na.B(k);
+            C = na.C(k);
+            D = na.D(k);
+
+            theta = -u + A * ax^m;
+            Delta = theta^2 + B * ax^(2 * a);
+            if Delta == 0
+                continue
+            end
+
+            % Derivatives of theta and Delta  (d theta/d tau = -1)
+            th_d     = A * m * ax^(m - 1) * sx;
+            th_dd    = A * m * (m - 1) * ax^(m - 2);
+            Delta_d  = 2 * theta * th_d + 2 * a * B * ax^(2 * a - 1) * sx;
+            Delta_dd = 2 * th_d^2 + 2 * theta * th_dd ...
+                     + 2 * a * (2 * a - 1) * B * ax^(2 * a - 2);
+            Delta_t  = -2 * theta;
+            Delta_dt = -2 * th_d;               % Delta_tt = 2
+
+            % Derivatives of W = Delta^b
+            W    = Delta^b;
+            W1   = b * W / Delta;               % dW/dDelta
+            W2   = (b - 1) * W1 / Delta;        % d2W/dDelta^2
+            W_d  = W1 * Delta_d;
+            W_t  = W1 * Delta_t;
+            W_dd = W2 * Delta_d^2 + W1 * Delta_dd;
+            W_tt = W2 * Delta_t^2 + 2 * W1;
+            W_dt = W2 * Delta_d * Delta_t + W1 * Delta_dt;
+
+            % Derivatives of g = N*delta*psi
+            psi  = na.N(k) * exp(-C * x^2 - D * u^2);
+            g    = delta * psi;
+            g_d  = psi * (1 - 2 * C * x * delta);
+            g_dd = psi * (delta * (4 * C^2 * x^2 - 2 * C) - 4 * C * x);
+            g_t  = -2 * D * u * g;
+            g_tt = (4 * D^2 * u^2 - 2 * D) * g;
+            g_dt = -2 * D * u * g_d;
+
+            ar    = ar    + W * g;
+            ar_d  = ar_d  + W_d * g + W * g_d;
+            ar_dd = ar_dd + W_dd * g + 2 * W_d * g_d + W * g_dd;
+            ar_t  = ar_t  + W_t * g + W * g_t;
+            ar_tt = ar_tt + W_tt * g + 2 * W_t * g_t + W * g_tt;
+            ar_dt = ar_dt + W_dt * g + W_d * g_t + W_t * g_d + W * g_dt;
         end
     end
 end

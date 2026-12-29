@@ -25,8 +25,8 @@ function value = frameworkFluid(dataFn, outputKey, inputKey1, inputValue1, input
 %                     melt.type = "polynomial_in_Tr"     (fields T0_K,p0_Pa,coeff,exponent)
 %                     melt.type = "polynomial_in_Theta"  (fields T0_K,p0_Pa,a,t)
 %     criticalBand (OPTIONAL) – near-critical exclusion rectangle with fields
-%                   T_K_lo,T_K_hi,P_Pa_lo,P_Pa_hi.  Present only for fluids whose
-%                   truncated EOS is unreliable near the critical point (CO2).
+%                   T_K_lo,T_K_hi,P_Pa_lo,P_Pa_hi.  Present only for fluids that
+%                   exclude a sliver around the critical point (CO2).
 %                   When absent, the band guard is a no-op (Nitrogen).
 %
 %   Supported input pairs (either key order)
@@ -136,9 +136,8 @@ function checkCriticalBand(data, T, P)
     if T >= b.T_K_lo && T <= b.T_K_hi && P >= b.P_Pa_lo && P <= b.P_Pa_hi
         error("ThermoPropsMAT:OutOfRange", ...
             "%s: T = %.6g K, P = %.6g Pa is inside the near-critical\n" + ...
-            "  exclusion band (%.5g-%.5g K and %.5g-%.5g Pa).  The omitted\n" + ...
-            "  nonanalytic critical-region terms make results here not guaranteed\n" + ...
-            "  within 1%% of CoolProp.  Query a state outside this band.", ...
+            "  exclusion band (%.7g-%.7g K and %.7g-%.7g Pa), where cp diverges\n" + ...
+            "  and results are not reliable.  Query a state outside this band.", ...
             data.name, T, P, b.T_K_lo, b.T_K_hi, b.P_Pa_lo, b.P_Pa_hi);
     end
 end
@@ -200,6 +199,13 @@ function Tsat = saturationP(data, P)
     g = @(T) thermoprops.helmholtz.saturationT(data, T).psat_Pa - P;
     lo = data.Tmin_K;
     hi = data.Tc_K - 1e-4;
+    if g(hi) < 0
+        % psat(hi) < P < pc: no bracket, so report it instead of letting fzero
+        % raise its own identifier.
+        error("ThermoPropsMAT:OutOfRange", ...
+            "%s: saturation P = %.8g Pa is too close to the critical " + ...
+            "pressure pc = %.8g Pa to resolve Tsat.", data.name, P, data.pc_Pa);
+    end
     Tsat = fzero(g, [lo, hi]);
 end
 
@@ -224,7 +230,7 @@ function [inDome, Tsat, sat] = domeCheck(data, anchorKey, anchorVal, consKey, co
             Tsat = saturationP(data, P);
             sat  = thermoprops.helmholtz.saturationT(data, Tsat);
         end
-        % Inside a declared near-critical band the truncated model is unreliable;
+        % Inside a declared near-critical band the state is not evaluated;
         % defer to the single-phase path (which raises OutOfRange via forwardTP).
         if isfield(data, "criticalBand")
             b = data.criticalBand;
