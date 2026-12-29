@@ -61,11 +61,9 @@ function value = solvePair(spec, outputKey, key1, value1, key2, value2)
     if any(k == "P") && any(ismember(k, consts))
         [aVal, cKey, cVal] = pickAnchor(key1, value1, key2, value2, "P");
         st = solveAnchored(spec, "P", aVal, cKey, cVal);
-        if ~matchesInput(st, cKey, cVal), raiseNoState(spec, "P", aVal, cKey, cVal); end
     elseif any(k == "T") && any(ismember(k, consts))
         [aVal, cKey, cVal] = pickAnchor(key1, value1, key2, value2, "T");
         st = solveAnchored(spec, "T", aVal, cKey, cVal);
-        if ~matchesInput(st, cKey, cVal), raiseNoState(spec, "T", aVal, cKey, cVal); end
     elseif all(ismember(k, consts)) && k(1) ~= k(2)
         st = solveTwoUnknown(spec, string(key1), value1, string(key2), value2);
     else
@@ -102,14 +100,6 @@ function value = propFromState(spec, out, st)
             spec.name, out, strjoin(string(fieldnames(st)), ", "));
     end
     value = st.(char(out));
-end
-
-function ok = matchesInput(st, key, val)
-% True when the recovered state reproduces the requested constraint.  fzero can
-% also stop on a jump (unresolved phase change, or an excluded band inside the
-% bracket), where the state it returns does not satisfy the input; such a state
-% must be reported as "no state", not returned.
-    ok = abs(st.(char(key)) - val) <= 1e-5 * max(1, abs(val));
 end
 
 function st = stateAt(spec, T, P)
@@ -167,7 +157,7 @@ function st = solveAnchored(spec, fixedKey, fixedVal, consKey, consVal)
         logScan = true;
     end
 
-    [ok, x] = solveIntervals(g, ivals, logScan);
+    [ok, x] = solveIntervals(g, ivals, logScan, consVal);
     if ~ok
         raiseNoState(spec, fixedKey, fixedVal, consKey, consVal);
     end
@@ -195,13 +185,14 @@ function raiseNoState(spec, fixedKey, fixedVal, consKey, consVal)
         spec.name, fixedKey, fixedVal, consKey, consVal);
 end
 
-function [ok, x] = solveIntervals(g, ivals, logScan)
+function [ok, x] = solveIntervals(g, ivals, logScan, target)
 % Solve g(x)=0 over the first interval that yields a root.  Per interval:
 % try the endpoints as a bracket (fast path, valid when the constraint is
 % monotonic there); if that fails — non-monotonic constraint, or an endpoint
 % in an unsupported region (NaN) — scan a fixed grid and take the FIRST
 % adjacent finite sign change.  fzero (base MATLAB, Brent-type) stays within
-% the handed bracket.
+% the handed bracket.  Each root is checked by bracketedRoot, because a sign
+% change can also come from the liquid-vapor jump, which is not a root.
     nScan = 24;
     ok = false;  x = NaN;
     for i = 1:numel(ivals)
@@ -212,9 +203,8 @@ function [ok, x] = solveIntervals(g, ivals, logScan)
         if isfinite(ga) && ga == 0, ok = true; x = a; return, end
         if isfinite(gb) && gb == 0, ok = true; x = b; return, end
         if isfinite(ga) && isfinite(gb) && ga * gb < 0
-            x = fzero(g, [a, b]);
-            ok = true;
-            return
+            [ok, x] = bracketedRoot(g, [a, b], [ga, gb], target);
+            if ok, return, end
         end
 
         % Grid-scan fallback (first sign change scanning upward).  A NaN
@@ -231,22 +221,29 @@ function [ok, x] = solveIntervals(g, ivals, logScan)
             va = vals(j);  vb = vals(j + 1);
             if isfinite(va) && va == 0, ok = true; x = grid(j); return, end
             if isfinite(va) && isfinite(vb) && va * vb < 0
-                x = fzero(g, [grid(j), grid(j + 1)]);
-                ok = true;
-                return
+                [ok, x] = bracketedRoot(g, [grid(j), grid(j + 1)], [va, vb], target);
+                if ok, return, end
             end
             if isfinite(vb) && ~isfinite(va)
-                [ok, x] = nanEdgeBracket(g, grid(j), grid(j + 1), vb);
+                [ok, x] = nanEdgeBracket(g, grid(j), grid(j + 1), vb, target);
                 if ok, return, end
             elseif isfinite(va) && ~isfinite(vb)
-                [ok, x] = nanEdgeBracket(g, grid(j + 1), grid(j), va);
+                [ok, x] = nanEdgeBracket(g, grid(j + 1), grid(j), va, target);
                 if ok, return, end
             end
         end
     end
 end
 
-function [ok, x] = nanEdgeBracket(g, xNaN, xFin, gFin)
+function [ok, x] = bracketedRoot(g, bracket, gEnds, target)
+% fzero on a sign-changing bracket, accepted only if g really vanishes there.
+% fzero also converges on a jump discontinuity (e.g. density across the
+% saturation line), where the residual stays comparable to the jump.
+    [x, gx] = fzero(g, bracket);
+    ok = abs(gx) <= 1e-6 * max(sum(abs(gEnds)), abs(target));   % false for NaN
+end
+
+function [ok, x] = nanEdgeBracket(g, xNaN, xFin, gFin, target)
 % Bisect the gap between an invalid point (xNaN) and a finite point (xFin,
 % g(xFin)=gFin) toward the validity boundary; if g changes sign before the
 % boundary, hand fzero the resulting finite bracket.
@@ -260,8 +257,7 @@ function [ok, x] = nanEdgeBracket(g, xNaN, xFin, gFin)
         elseif gm == 0
             ok = true;  x = m;  return
         elseif gm * ghi < 0
-            x = fzero(g, sort([m, hi]));
-            ok = true;
+            [ok, x] = bracketedRoot(g, sort([m, hi]), [gm, ghi], target);
             return
         else
             hi = m;  ghi = gm;               % same sign: move toward boundary
@@ -298,9 +294,9 @@ function st = solve2D(spec, innerKey, innerVal, matchKey, matchVal)
             return
         end
         if isfinite(a) && isfinite(b) && a * b < 0
-            Pstar = fzero(r, [grid(i), grid(i + 1)]);
-            st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
-            if matchesInput(st, innerKey, innerVal) && matchesInput(st, matchKey, matchVal)
+            [ok, Pstar] = bracketedRoot(r, [grid(i), grid(i + 1)], [a, b], matchVal);
+            if ok
+                st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
                 return
             end
         end
@@ -310,18 +306,15 @@ function st = solve2D(spec, innerKey, innerVal, matchKey, matchVal)
     % point).  Refine toward that boundary.
     for i = 1:numel(grid) - 1
         a = vals(i);  b = vals(i + 1);
+        ok = false;
         if isfinite(b) && ~isfinite(a)
-            [ok, Pstar] = nanEdgeBracket(r, grid(i), grid(i + 1), b);
+            [ok, Pstar] = nanEdgeBracket(r, grid(i), grid(i + 1), b, matchVal);
         elseif isfinite(a) && ~isfinite(b)
-            [ok, Pstar] = nanEdgeBracket(r, grid(i + 1), grid(i), a);
-        else
-            ok = false;
+            [ok, Pstar] = nanEdgeBracket(r, grid(i + 1), grid(i), a, matchVal);
         end
         if ok
             st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
-            if matchesInput(st, innerKey, innerVal) && matchesInput(st, matchKey, matchVal)
-                return
-            end
+            return
         end
     end
     error("ThermoPropsMAT:OutOfRange", ...
