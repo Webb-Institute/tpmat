@@ -288,24 +288,28 @@ function value = invertPair2D(out, k1, v1, k2, v2)
             k1, k2);
     end
     % Try (inner=k1, match=k2); if that ordering fails to bracket, swap roles.
-    st = [];
-    try
-        st = solve2D(k1, v1, k2, v2);
-    catch err1
-        if err1.identifier ~= "ThermoPropsMAT:OutOfRange"
-            rethrow(err1)
+    % Steam below the triple-point pressure is searched last.
+    pMain = logspace(log10(611.657), log10(100e6), 32);   % triple .. 100 MPa
+    pMain([1, end]) = [611.657, 100e6];    % exact: round-off can pass the limit
+    pLow  = logspace(0, log10(611.657), 8);
+    tries = {k1, v1, k2, v2, pMain; k2, v2, k1, v1, pMain; k1, v1, k2, v2, pLow};
+    for i = 1:size(tries, 1)
+        try
+            st = solve2D(tries{i, :});
+            break
+        catch err
+            if err.identifier ~= "ThermoPropsMAT:OutOfRange" || i == size(tries, 1)
+                rethrow(err)
+            end
         end
-        st = solve2D(k2, v2, k1, v1);   % may itself throw OutOfRange
     end
     value = propFromState(out, st);
 end
 
-function st = solve2D(innerKey, innerVal, matchKey, matchVal)
+function st = solve2D(innerKey, innerVal, matchKey, matchVal, grid)
 % Outer 1-D solve in P: for each trial P, solve the inner anchored state from
 % (P, innerKey) and form the residual matchProp - matchVal.
     r    = @(P) residual2D(P, innerKey, innerVal, matchKey, matchVal);
-    grid = logspace(log10(611.657), log10(100e6), 32);   % triple .. 100 MPa
-    grid([1, end]) = [611.657, 100e6];     % exact: round-off can pass the limit
     Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal);
     st    = solveAnchored("P", Pstar, innerKey, innerVal);
 end
@@ -329,6 +333,9 @@ function Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal)
         if isfinite(a) && isfinite(b) && a * b < 0
             [ok, Pstar] = bracketedRoot(r, [grid(i), grid(i+1)], matchKey, matchVal);
             if ok, return, end
+        elseif isfinite(a) ~= isfinite(b)
+            [ok, Pstar] = edgeRoot(r, [grid(i), grid(i+1)], [a, b], matchKey, matchVal);
+            if ok, return, end
         end
     end
     if abs(vals(end)) <= 1e-9 * abs(matchVal)   % state on the 100 MPa limit
@@ -340,6 +347,29 @@ function Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal)
         "implemented Water/IF97 domain.\n" + ...
         "  The inputs may be inconsistent, degenerate (near-collinear), or " + ...
         "near the critical point.", innerKey, matchKey);
+end
+
+function [ok, x] = edgeRoot(r, xs, rs, key, target)
+% Root between a grid point with a state (finite r) and one without (NaN), such
+% as cold liquid whose inner solve leaves the 273.15 K limit.  Bisects toward
+% the edge of the valid range until r changes sign.
+    ok = false;  x = NaN;
+    iFin = find(isfinite(rs));
+    good = xs(iFin);  rGood = rs(iFin);  bad = xs(3 - iFin);
+    for k = 1:25
+        m = 0.5 * (good + bad);  rm = r(m);
+        if ~isfinite(rm)
+            bad = m;
+        elseif rm * rGood <= 0
+            [ok, x] = bracketedRoot(r, sort([good, m]), key, target);
+            return
+        else
+            good = m;  rGood = rm;
+        end
+    end
+    if abs(rGood) <= 1e-6 * abs(target)    % the state sits on the edge itself
+        ok = true;  x = good;
+    end
 end
 
 % -------------------------------------------------------------------------
@@ -478,7 +508,7 @@ function [hasSat, Psat, Tsat_] = satBoundary(fixedKey, fixedVal)
         end
     else  % fixedKey == "T"
         T = fixedVal;
-        if T >= 273.16 && T <= 647.096
+        if T >= 273.15 && T <= 647.096        % Eq.30 holds down to 273.15 K
             Tsat_ = T; Psat = pSat(T); hasSat = true;
         end
     end
@@ -598,15 +628,19 @@ function [ok, x] = bracketedRoot(g, bracket, key, target)
 % and returns a point where the property does not match the target.
 %
 % IF97 properties also step slightly where two regions meet.  A target inside
-% such a step has no exact root, so a mismatch up to the size IF97 allows at a
-% region boundary (0.05 % in v, 0.2 kJ/kg in h, 0.2 J/(kg*K) in s) is accepted.
+% such a step has no exact root, so a step is accepted when both of its sides
+% are within the mismatch IF97 allows at a region boundary (0.05 % in v,
+% 0.2 kJ/kg in h, 0.2 J/(kg*K) in s).  Checking both sides rules out the
+% saturation line even when the target is close to one side of it.
     [x, gx] = fzero(g, bracket);
+    if abs(gx) <= 1e-9 * abs(target), ok = true; return, end
     switch key
         case "D",  tol = 5e-4 * abs(target);
         case "S",  tol = 0.2;
         otherwise, tol = 200;              % H, U
     end
-    ok = abs(gx) <= tol;                   % false for NaN
+    sides = [max(bracket(1), x * (1 - 1e-8)), min(bracket(2), x * (1 + 1e-8))];
+    ok = all(abs([gx, g(sides(1)), g(sides(2))]) <= tol);   % false for NaN
 end
 
 function x = safeProp(key, T, P)

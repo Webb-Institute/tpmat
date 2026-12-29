@@ -95,6 +95,26 @@ classdef tWaterInversionRoots < matlab.unittest.TestCase
                 "ThermoPropsMAT:OutOfRange");
         end
 
+        function testEnthalpyAtLowestTemperature(tc)
+            % Liquid H at 273.15 K is within 0.2 kJ/kg of the jump for small P.
+            for P = [1e5, 1e7, 60e6]
+                H = PropsSI("H", "T", 273.15, "P", P, "Water");
+                tc.verifyEqual(PropsSI("P", "T", 273.15, "H", H, "Water"), P, ...
+                    "RelTol", 1e-6, sprintf("P=%g", P));
+            end
+        end
+
+        function testTwoUnknownPairsAtTheEdges(tc)
+            % Cold compressed liquid, and steam below the triple-point pressure.
+            for state = {[274, 10e6], [274, 60e6], [300, 100]}
+                T = state{1}(1);  P = state{1}(2);
+                D = PropsSI("D", "T", T, "P", P, "Water");
+                H = PropsSI("H", "T", T, "P", P, "Water");
+                tc.verifyEqual(PropsSI("T", "D", D, "H", H, "Water"), T, ...
+                    "RelTol", 1e-6, sprintf("T=%g P=%g", T, P));
+            end
+        end
+
         function testTwoUnknownPairAtPressureLimit(tc)
             H = PropsSI("H", "T", 860, "P", 100e6, "Water");
             S = PropsSI("S", "T", 860, "P", 100e6, "Water");
