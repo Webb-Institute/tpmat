@@ -443,8 +443,8 @@ transcribes the journal PDF and reconciles molar mass / datum separately.
 **CO₂ critical region.** The CO₂ model evaluates the complete Span-Wagner
 equation, including its three nonanalytic critical-region terms, so states near
 the critical point (304.1282 K, 7.3773 MPa) are supported for every input pair,
-and the saturation dome runs up to 304.127 K. Over 523 CoolProp 7.2.0 reference
-values between 296–316 K and 6.6–10 MPa (single-phase, saturation and inversion
+and the saturation dome runs up to 304.127 K. Over 543 CoolProp 7.2.0 reference
+values, nearly all within 296–316 K and 6.6–10 MPa (single-phase, saturation and inversion
 queries, run in MATLAB R2026a), the largest relative difference is 7.5e-9, in
 `cp` 1.8 mK above the critical temperature.
 

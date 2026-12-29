@@ -65,6 +65,8 @@ points = [(T, P * 1e6) for T in (296., 300., 303., 304., 304.5, 305., 308., 312.
           for P in (6.6, 7.0, 7.3, 7.4, 7.7, 8.5, 10.)]
 points += [(304.1282, 7.36e6), (304.1282, 7.39e6), (304.14, 7.38e6),
            (304.13, 7.3776e6), (304.12, 7.37e6), (304.12, 7.38e6)]
+# Outside 296-316 K / 6.6-10 MPa, but the nonanalytic terms still move cp by 1-4 %.
+points += [(298.05, 6.49e6), (316.29, 9.7e6), (319.34, 10.4e6), (322.38, 10.6e6)]
 for T, P in points:
     for out, value in single_phase(T, P).items():
         add(f"crit_{label(T)}K_{label(P / 1e6)}MPa__{out}", out, "T", T, "P", P,

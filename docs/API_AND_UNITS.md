@@ -495,8 +495,9 @@ mixtures).
   (`CP.get_fluid_param_string`).
 - **Reference backend:** CoolProp `"HEOS::CarbonDioxide"` (CoolProp 7.2.0),
   fixture `tests/fixtures/co2_spanwagner1996_reference.json` (140 cases, ≤ 1 %
-  band) and `tests/fixtures/co2_criticalregion_reference.json` (296–316 K,
-  6.6–10 MPa and the top of the dome, held to 1e-6).
+  band) and `tests/fixtures/co2_criticalregion_reference.json` (543
+  cases: 296–316 K, 6.6–10 MPa, the top of the dome, and four states just
+  outside; held to 1e-6).
 
 ## 4j. Ammonia — Gao-2020 pure-fluid Helmholtz EOS (TASK-014)
 
