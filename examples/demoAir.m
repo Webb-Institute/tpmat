@@ -18,9 +18,11 @@ function demoAir()
 %   UnsupportedInputPair (no vapor quality is defined for a mixture with
 %   temperature glide).
 %
-%   Output units are SI (K, Pa, kg/m^3, J/kg, J/(kg*K)).  Switch the whole
-%   library to USCS by calling  PropsConfig("setUnitSystem","US")  first;
-%   then the inputs/outputs below would be interpreted in USCS instead.
+%   Output units are SI (K, Pa, kg/m^3, J/kg, J/(kg*K)).  The calls below
+%   omit the optional unitSystem argument, so they always use SI;
+%   PropsConfig("setUnitSystem","US") does not change them.  For US customary
+%   (USCS) units, pass "US" as the 7th argument of each FluidProps call and
+%   give the inputs in degR and psia.
 
     fprintf("\n=== ThermoPropsMAT Air (Lemmon 2000) manual sampler ===\n");
     cfg = thermoprops.getConfig();
