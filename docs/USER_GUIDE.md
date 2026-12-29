@@ -396,7 +396,7 @@ other fluids are full-dome (true saturation line, `Q`, two-phase mixtures).
 | **Water** (`H2O`)                          | IAPWS-IF97-compatible        | `IF97::Water`             | 273.15–1073.15 K | 100 MPa       | 273.16–647.096 K  | IF97 (H=0,S=0 at triple pt) | full dome; supercritical in scope                        |
 | **Air** (`R729`)                           | Lemmon et al. 2000           | `HEOS::Air`               | 60–2000 K        | 2000 MPa      | — (pseudo-pure)   | NBP (CoolProp default)      | **single-phase only; no `Q`**                            |
 | **Nitrogen** (`N2`,`R728`)                 | Span et al. 2000             | `HEOS::Nitrogen`          | 63.151–2000 K    | 2200 MPa      | 63.151–126.192 K  | reported, no offset         | full dome                                                |
-| **CarbonDioxide** (`CO2`,`R744`)           | Span & Wagner 1996           | `HEOS::CarbonDioxide`     | 216.592–2000 K   | 800 MPa       | 216.592–~296 K    | IIR (assigned)              | **near-critical exclusion band**; solid region reachable |
+| **CarbonDioxide** (`CO2`,`R744`)           | Span & Wagner 1996           | `HEOS::CarbonDioxide`     | 216.592–2000 K   | 800 MPa       | 216.592–304.127 K | IIR (assigned)              | complete EOS; solid region reachable                     |
 | **Ammonia** (`NH3`,`R717`)                 | Gao et al. 2020              | `HEOS::Ammonia`           | 195.495–725 K    | 1000 MPa      | 195.495–405.56 K  | reported, no offset         | GaoB terms; no melting line                              |
 | **Propane** (`R290`,`C3H8`)                | Lemmon et al. 2009           | `HEOS::n-Propane`         | 85.525–650 K     | 1000 MPa      | 85.525–369.89 K   | IIR (assigned)              | complete EOS                                             |
 | **Isobutane** (`R600a`,`IsoButane`)        | Bücker & Wagner 2006         | `HEOS::IsoButane`         | 113.73–575 K     | 35 MPa        | 113.73–407.817 K  | IIR (assigned)              | low-pressure envelope                                    |
@@ -440,12 +440,25 @@ citation remains the authoritative scientific basis; CoolProp is the
 transcription channel for the exact pinned numbers. Air (Lemmon 2000) instead
 transcribes the journal PDF and reconciles molar mass / datum separately.
 
-**CO₂ near-critical exclusion band.** The Span-Wagner CO₂ residual includes
-three nonanalytic critical-region terms the current engine does not implement;
-they are omitted. `D, H, S, U` stay within 1 % everywhere, but `cp` degrades
-near the critical point, so a conservative rectangle — `296 K ≤ T ≤ 316 K`
-**and** `6.6 MPa ≤ P ≤ 10.0 MPa` — raises `ThermoPropsMAT:OutOfRange` for any
-query whose resolved state lands inside it.
+**CO₂ critical region.** The CO₂ model evaluates the complete Span-Wagner
+equation, including its three nonanalytic critical-region terms, so states near
+the critical point (304.1282 K, 7.3773 MPa) are supported for every input pair,
+and the saturation dome runs up to 304.127 K. Over 543 CoolProp 7.2.0 reference
+values, nearly all within 296–316 K and 6.6–10 MPa (single-phase, saturation and inversion
+queries, run in MATLAB R2026a), the largest relative difference is 7.5e-9, in
+`cp` 1.8 mK above the critical temperature.
+
+Only a sliver around the critical point itself is excluded:
+`304.127 K ≤ T ≤ 304.129 K` **and** `7.3771 MPa ≤ P ≤ 7.3775 MPa` raises
+`ThermoPropsMAT:OutOfRange` for any query whose resolved state lands inside it.
+There `cp` diverges and density is not resolved by `(T,P)` in double precision.
+
+Two things to expect close to the critical point. Properties change very
+steeply, so a small difference in `T` or `P` moves `D` and `C` a lot. And within
+about 100 Pa of the critical pressure, `cp` can differ from what CoolProp's
+`PropsSI("C","T",T,"P",P,...)` prints, because CoolProp 7.2.0 evaluates `cp` there
+slightly off its own converged density; re-evaluating CoolProp at that density
+(`DmolarT_INPUTS`) removes the difference.
 
 **R134a wider near-critical saturation cap.** The Tillner-Roth-Baehr EOS reduces
 on a state offset from its own critical point, so the native Maxwell
@@ -498,7 +511,7 @@ Out of scope for Release 1.0:
   `examples/`, but cycle functions are not part of `tpmat/`.
 - **Not a complete CoolProp equivalent** — only the fluids, pairs, and outputs
   documented above are supported, each to ≤ 1 % vs its listed backend.
-- **CO₂ near-critical band** and **R134a near-critical saturation cap** restrict
-  a small region of those surfaces (see §8.2).
+- **CO₂ critical-point guard** (2 mK by 400 Pa) and **R134a near-critical
+  saturation cap** restrict a small region of those surfaces (see §8.2).
 - **Ill-conditioned liquid `(T,X)→P`** for `X ∈ {H,S,U}`; prefer `(P,X)` or a
   pair including `D`/`S`.

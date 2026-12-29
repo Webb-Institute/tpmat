@@ -32,7 +32,7 @@ classdef tSinglePhaseForward < matlab.unittest.TestCase
         end
 
         function testMatchesDriverCO2(tc)
-            % Single-phase gas outside CO2's near-critical exclusion band.
+            % Single-phase gas away from CO2's critical point.
             tc.verifyMatchesDriver(@thermoprops.fluids.co2Data, "CarbonDioxide", 350, 5e6);
         end
 
@@ -67,10 +67,10 @@ classdef tSinglePhaseForward < matlab.unittest.TestCase
                 "ThermoPropsMAT:OutOfRange");
         end
 
-        function testNearCriticalBandThrows(tc)
-            % CO2 near-critical exclusion band (296-316 K AND 6.6-10 MPa).
+        function testCriticalPointGuardThrows(tc)
+            % CO2 critical-point guard (304.127-304.129 K AND 7.3771-7.3775 MPa).
             tc.verifyError(@() thermoprops.fluids.singlePhaseForward( ...
-                thermoprops.fluids.co2Data(), 305, 8e6), ...
+                thermoprops.fluids.co2Data(), 304.1282, 7.3773e6), ...
                 "ThermoPropsMAT:OutOfRange");
         end
 

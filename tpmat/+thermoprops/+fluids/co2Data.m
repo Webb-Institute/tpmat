@@ -22,20 +22,13 @@ function data = co2Data()
 %   native model and the reference fixtures use identical constants, so
 %   agreement is to machine precision rather than table-rounding precision.
 %
-%   IMPORTANT — nonanalytic critical-region terms are intentionally OMITTED.
-%   The Span-Wagner CO2 residual contains three nonanalytic (critical-region)
-%   terms of the form
+%   Critical-region terms.  The Span-Wagner CO2 residual contains three
+%   nonanalytic (critical-region) terms of the form
 %       N * Delta^b * delta * exp(-C(delta-1)^2 - D(tau-1)^2),
 %       Delta = (1-tau + A*((delta-1)^2)^(1/(2*beta)))^2 + B*((delta-1)^2)^a
-%   which the current thermoprops.helmholtz engine does not implement (adding
-%   that term family is a separate, owner-gated engine extension).  Dropping
-%   them keeps D, H, S, U within <=1 % of
-%   CoolProp over the whole surface, but degrades cp (C) in a neighborhood of
-%   the critical point.  A conservative near-critical exclusion band
-%   (data.criticalBand below) raises ThermoPropsMAT:OutOfRange for ALL queries
-%   in that region so no value outside the validated 1 % envelope is returned.
-%   The three omitted terms are recorded in data.nonAnalyticOmitted for
-%   traceability.
+%   They are evaluated by thermoprops.helmholtz.alphaRDerivs from
+%   data.residual.nonAnalytic, so the EOS is COMPLETE.  Only a sliver around the
+%   critical point itself stays excluded (data.criticalBand below).
 %
 %   Reference state: IIR (h = 200 kJ/kg, s = 1 kJ/(kg*K) for the saturated
 %   liquid at 273.15 K), the CoolProp "HEOS::CarbonDioxide" default datum.  The
@@ -116,11 +109,11 @@ function data = co2Data()
     gauss.beta  = [325, 300, 300, 275, 275];
     gauss.gamma = [1.16, 1.19, 1.19, 1.25, 1.22];
     residual.gauss = gauss;
-    data.residual = residual;
 
-    % --- Omitted nonanalytic critical-region terms (NOT evaluated) ----------
-    % Recorded for traceability only.  See the header note and data.criticalBand.
-    na.n    = [-0.666422765408, 0.726086323499, 0.0550686686128];
+    % Nonanalytic critical-region terms (3):
+    %   N*Delta^b*delta*exp(-C*(delta-1)^2 - D*(tau-1)^2)
+    %   Delta = (1-tau + A*((delta-1)^2)^(1/(2*beta)))^2 + B*((delta-1)^2)^a
+    na.N    = [-0.666422765408, 0.726086323499, 0.0550686686128];
     na.a    = [3.5, 3.5, 3];
     na.b    = [0.875, 0.925, 0.875];
     na.beta = [0.3, 0.3, 0.3];
@@ -128,7 +121,8 @@ function data = co2Data()
     na.B    = [0.3, 0.3, 1];
     na.C    = [10, 10, 12.5];
     na.D    = [275, 275, 275];
-    data.nonAnalyticOmitted = na;
+    residual.nonAnalytic = na;
+    data.residual = residual;
 
     % --- Saturation ancillary equations (seeds for the EOS Maxwell solve) ---
     % CoolProp "HEOS::CarbonDioxide" ancillaries.  theta = 1 - T/Tc.  NOT
@@ -178,19 +172,18 @@ function data = co2Data()
     % the Brent interpolation path happens to add one step for this state).
     data.rhoMax_molm3 = 45000;
 
-    % --- Near-critical exclusion band (nonanalytic terms omitted) -----------
-    % Conservative rectangle in (T,P).  Within it ALL queries raise
-    % ThermoPropsMAT:OutOfRange (CarbonDioxide.m), because the omitted
-    % nonanalytic terms push cp (and, to a lesser extent, density) outside the
-    % 1 % validation envelope here.  Band sized from the measured deviation of
-    % the truncated EOS vs CoolProp "HEOS::CarbonDioxide" (TASK-013): the worst
-    % cp deviation along the critical/Widom ridge (up to ~1.5 %) is contained by
-    % 296 K <= T <= 316 K and 6.6 MPa <= P <= 10.0 MPa; D/H/S/U stay <=0.6 %
-    % there but the band is applied to all outputs as a conservative guard.
-    band.T_K_lo  = 296.0;
-    band.T_K_hi  = 316.0;
-    band.P_Pa_lo = 6.6e6;
-    band.P_Pa_hi = 10.0e6;
+    % --- Critical-point guard ------------------------------------------------
+    % Rectangle in (T,P), 2 mK by 400 Pa, around the critical point.  Within it
+    % ALL queries raise ThermoPropsMAT:OutOfRange, for two reasons:
+    %   * cp and the compressibility diverge at the critical point, so density
+    %     and cp at given (T,P) are not meaningful in double precision there;
+    %   * the P-anchored saturation solve stops 1e-4 K below Tc, which leaves
+    %     the last ~20 Pa below pc without a usable two-phase classification.
+    % Everywhere else the complete EOS tracks CoolProp far inside the 1 % band.
+    band.T_K_lo  = 304.127;
+    band.T_K_hi  = 304.129;
+    band.P_Pa_lo = 7.3771e6;
+    band.P_Pa_hi = 7.3775e6;
     data.criticalBand = band;
 
     cached = data;

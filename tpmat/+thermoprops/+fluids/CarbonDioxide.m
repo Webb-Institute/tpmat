@@ -15,13 +15,10 @@ function value = CarbonDioxide(outputKey, inputKey1, inputValue1, inputKey2, inp
 %   state itself (EOS-consistent Maxwell construction,
 %   thermoprops.helmholtz.saturationT).
 %
-%   NONANALYTIC CRITICAL-REGION TERMS OMITTED.  The Span-Wagner CO2 EOS contains
-%   three nonanalytic terms that the current Helmholtz engine does not implement
-%   (see thermoprops.fluids.co2Data).  Dropping them keeps D, H, S, U within 1 %
-%   of CoolProp over the whole surface but degrades cp near the critical point.
-%   A conservative near-critical exclusion band (data.criticalBand) raises
-%   ThermoPropsMAT:OutOfRange for ALL queries whose state lies inside it, so no
-%   value outside the validated 1 % envelope is returned.
+%   COMPLETE EOS.  All 42 Span-Wagner residual terms are evaluated, including the
+%   three nonanalytic critical-region terms, so the critical region is in scope.
+%   Only a 2 mK by 400 Pa rectangle around the critical point itself, where cp
+%   diverges, raises ThermoPropsMAT:OutOfRange (data.criticalBand).
 %
 %   Supported input pairs (either key order)
 %     (T, P)                  single-phase forward evaluation
@@ -47,16 +44,15 @@ function value = CarbonDioxide(outputKey, inputKey1, inputValue1, inputKey2, inp
 %
 %   Validity (Span-Wagner / CoolProp range)
 %     216.592 K <= T <= 2000 K, 0 < P <= 800 MPa, fluid side of the melting
-%     line.  Saturation/two-phase: triple point up to the near-critical band
-%     (216.592 K <= Tsat < ~296 K reachable; the top of the dome is in the
-%     critical band).  Sublimation (T < triple point) is out of scope.
-%     The near-critical band 296 K <= T <= 316 K AND 6.6 MPa <= P <= 10.0 MPa
-%     raises ThermoPropsMAT:OutOfRange.
+%     line.  Saturation/two-phase: 216.592 K <= Tsat < 304.127 K (triple point
+%     to just below Tc = 304.1282 K).  Sublimation (T < triple point) is out of
+%     scope.  The critical-point guard 304.127 K <= T <= 304.129 K AND
+%     7.3771 MPa <= P <= 7.3775 MPa raises ThermoPropsMAT:OutOfRange.
 %
 %   Errors thrown
 %     ThermoPropsMAT:UnsupportedInputPair  – unsupported pair
 %     ThermoPropsMAT:OutOfRange            – outside envelope, solid region,
-%                                            near-critical band, saturation
+%                                            critical-point guard, saturation
 %                                            outside the dome, or no state
 %                                            matches the inversion inputs
 %     ThermoPropsMAT:NoImplementedModel    – cp (C) requested on the dome
@@ -67,7 +63,7 @@ function value = CarbonDioxide(outputKey, inputKey1, inputValue1, inputKey2, inp
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies CO2's data
 %   function; all CO2-specific behaviour (validity envelope, melting line,
-%   near-critical exclusion band, reference state) is declared in
+%   critical-point guard, reference state) is declared in
 %   thermoprops.fluids.co2Data.
 %
 %   See also PropsSI, thermoprops.fluids.frameworkFluid,

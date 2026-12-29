@@ -125,7 +125,7 @@ classdef tFluidState < matlab.unittest.TestCase
         % =====================================================================
 
         function testFastPathCO2MatchesFluidProps(tc)
-            % CO2 (T,P) single-phase outside the near-critical band: the fast path
+            % CO2 (T,P) single-phase away from the critical point: the fast path
             % must produce the same field values as per-field FluidProps.
             S = FluidState("T", 350, "P", 5e6, "CarbonDioxide");
             tc.verifyStateMatchesFluidProps(S, "T", 350, "P", 5e6, "CarbonDioxide", "SI");
@@ -142,10 +142,10 @@ classdef tFluidState < matlab.unittest.TestCase
         end
 
         function testFastPathPropagatesOutOfRange(tc)
-            % The fast path keeps the model guards: CO2 in the near-critical band
-            % (305 K, 8 MPa) and Nitrogen below its envelope (50 K) raise OutOfRange,
+            % The fast path keeps the model guards: CO2 at the critical point
+            % (304.1282 K, 7.3773 MPa) and Nitrogen below its envelope (50 K) raise OutOfRange,
             % matching the FluidProps (T,P) path.
-            tc.verifyError(@() FluidState("T", 305, "P", 8e6, "CarbonDioxide"), ...
+            tc.verifyError(@() FluidState("T", 304.1282, "P", 7.3773e6, "CarbonDioxide"), ...
                 "ThermoPropsMAT:OutOfRange");
             tc.verifyError(@() FluidState("T", 50, "P", 1e6, "Nitrogen"), ...
                 "ThermoPropsMAT:OutOfRange");
