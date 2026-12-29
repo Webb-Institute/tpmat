@@ -5,7 +5,8 @@ classdef tWaterInversionRoots < matlab.unittest.TestCase
 %   converges on that jump as if it were a root.  A water lookup must return a
 %   state that matches both inputs, or raise OutOfRange.  Dense Region 3 liquid
 %   just above 623.15 K must also resolve, because a failed density solve there
-%   is what sent these lookups to the jump.
+%   is what sent these lookups to the jump.  The last tests cover valid lookups
+%   that a plain bracket misses because the property turns over.
 %
 %   Run with:
 %     addpath("tpmat"); results = runtests("tests/tWaterInversionRoots.m");
@@ -68,6 +69,36 @@ classdef tWaterInversionRoots < matlab.unittest.TestCase
                         "RelTol", 1e-4, label);
                 end
             end
+        end
+
+        function testColdWaterDensity(tc)
+            % Density peaks near 277 K, so it rises above its 273.15 K value.
+            for P = [1e3, 1e5, 1e6]
+                for T = [278, 280]
+                    D = PropsSI("D", "T", T, "P", P, "Water");
+                    tc.verifyEqual(PropsSI("T", "P", P, "D", D, "Water"), T, ...
+                        "RelTol", 1e-6, sprintf("T=%g P=%g", T, P));
+                end
+            end
+            tc.verifyError(@() PropsSI("T", "P", 1e5, "D", 1001, "Water"), ...
+                "ThermoPropsMAT:OutOfRange");
+        end
+
+        function testLiquidEnthalpyPastMinimum(tc)
+            % At 600 K, H falls and then rises with P, so two pressures match.
+            % The lower one is returned.
+            H = PropsSI("H", "T", 600, "P", 90e6, "Water");
+            P = PropsSI("P", "T", 600, "H", H, "Water");
+            tc.verifyLessThanOrEqual(P, 90e6 * (1 + 1e-6));
+            tc.verifyEqual(PropsSI("H", "T", 600, "P", P, "Water"), H, "RelTol", 1e-8);
+            tc.verifyError(@() PropsSI("P", "T", 600, "H", 1.4e6, "Water"), ...
+                "ThermoPropsMAT:OutOfRange");
+        end
+
+        function testTwoUnknownPairAtPressureLimit(tc)
+            H = PropsSI("H", "T", 860, "P", 100e6, "Water");
+            S = PropsSI("S", "T", 860, "P", 100e6, "Water");
+            tc.verifyEqual(PropsSI("T", "H", H, "S", S, "Water"), 860, "RelTol", 1e-6);
         end
     end
 end

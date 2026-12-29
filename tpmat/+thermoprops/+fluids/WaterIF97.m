@@ -305,6 +305,7 @@ function st = solve2D(innerKey, innerVal, matchKey, matchVal)
 % (P, innerKey) and form the residual matchProp - matchVal.
     r    = @(P) residual2D(P, innerKey, innerVal, matchKey, matchVal);
     grid = logspace(log10(611.657), log10(100e6), 32);   % triple .. 100 MPa
+    grid([1, end]) = [611.657, 100e6];     % exact: round-off can pass the limit
     Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal);
     st    = solveAnchored("P", Pstar, innerKey, innerVal);
 end
@@ -329,6 +330,10 @@ function Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal)
             [ok, Pstar] = bracketedRoot(r, [grid(i), grid(i+1)], matchKey, matchVal);
             if ok, return, end
         end
+    end
+    if abs(vals(end)) <= 1e-9 * abs(matchVal)   % state on the 100 MPa limit
+        Pstar = grid(end);
+        return
     end
     error("ThermoPropsMAT:OutOfRange", ...
         "No unique state found for the two-unknown pair (%s,%s) in the " + ...
@@ -390,6 +395,12 @@ function st = solveAtFixedP(P, consKey, consVal, hasSat, Psat, Tsat_)
     if ~ok
         [ok, T] = tryBracket(g, {[273.15, 1073.15]}, consKey, consVal);   % last-resort full range
     end
+    if ~ok && consKey == "D"
+        % Cold water is densest near 277 K, so a density above its 273.15 K value
+        % matches on both sides of the peak.  Take the warmer state, which is the
+        % branch that every lower density resolves to.
+        [ok, T] = tryPastExtremum(g, [273.15, 280], brackets{1}(2), consKey, consVal);
+    end
     if ok
         st = singleState(singlePhaseTP(T, P));
         return
@@ -424,6 +435,13 @@ function st = solveAtFixedT(T, consKey, consVal, hasSat, Psat, Tsat_)
                 return
             end
         end
+    end
+    % Liquid H, S and U can turn over with pressure, so a value past the turning
+    % point matches at two pressures.  Take the lower one, nearest saturation.
+    [ok, P] = tryPastExtremum(g, brackets{1}, brackets{1}(1), consKey, consVal);
+    if ok
+        st = singleState(singlePhaseTP(T, P));
+        return
     end
     raiseNoState("T", T, consKey, consVal);
 end
@@ -555,6 +573,22 @@ function [ok, x] = tryBracket(g, brackets, consKey, consVal)
             [ok, x] = bracketedRoot(g, [a, b], consKey, consVal);
             if ok, return, end
         end
+    end
+end
+
+function [ok, x] = tryPastExtremum(g, range, xEnd, consKey, consVal)
+% Root of a g that has the same sign at both ends of its interval but reaches
+% zero in between.  Locates the turning point of g inside range (fminbnd, base
+% MATLAB), then solves between that point and xEnd.
+    ok = false; x = NaN;
+    ga = g(range(1));
+    if ~(range(1) < range(2)) || ~isfinite(ga) || ga == 0, return, end
+    s = sign(ga);
+    [xm, gm] = fminbnd(@(xx) s * g(xx), range(1), range(2));
+    if abs(gm) <= 1e-9 * abs(consVal)      % the target is the extreme value
+        ok = true; x = xm;
+    elseif gm < 0
+        [ok, x] = tryBracket(g, {sort([xm, xEnd])}, consKey, consVal);
     end
 end
 
