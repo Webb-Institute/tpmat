@@ -41,13 +41,11 @@ classdef tInversionRoots < matlab.unittest.TestCase
         end
 
         function testDensityPairRoundTrips(tc)
-            % (D,U) is left out: at 350 K / 1 MPa the pressure scan steps over
-            % the root and raises OutOfRange, a separate limitation.
             states = {[350, 1e6], [450, 2e6], [300, 0.1e6]};
             for s = 1:numel(states)
                 T = states{s}(1);  P = states{s}(2);
                 D = PropsSI("D", "T", T, "P", P, "Isobutane");
-                for key = ["H", "S"]
+                for key = ["H", "S", "U"]
                     X = PropsSI(key, "T", T, "P", P, "Isobutane");
                     label = sprintf("(D,%s) at T=%g P=%g", key, T, P);
                     tc.verifyEqual(PropsSI("T", "D", D, key, X, "Isobutane"), T, ...

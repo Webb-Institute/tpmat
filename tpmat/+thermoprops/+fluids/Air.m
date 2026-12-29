@@ -150,6 +150,63 @@ function spec = inversionSpec(data)
     % 0.01 Pa are outside any engineering use of the model).
     spec.PBounds    = [1e-2, data.Pmax_Pa];
     spec.phaseSplit = @(fixedKey, fixedVal) phaseSplit(data, fixedKey, fixedVal);
+    spec.isochore   = @(D) isochore(data, D);
+    spec.DGrid      = @() densityGrid(data, spec.PBounds(1));
+end
+
+function iso = isochore(data, D)
+% States at fixed density D for thermoprops.inversion.solvePair.  D is single
+% phase from the temperature where its pressure crosses the bubble curve
+% (dense side) or the dew curve (light side) upward.
+    rho = D / data.M_kgmol;
+    iso = [];
+    if rho > data.rhoMax_molm3, return, end
+    Tmc = data.T_reducing_K;
+    iso.evalT = @(T) thermoprops.helmholtz.propsTRho(data, T, rho);
+    iso.TLo   = data.Tmin_K;
+    iso.PLo   = 0;
+    % margin >= 0 where (T, D) is single phase.  It is only meaningful near the
+    % curve, because the isotherm loops inside the two-phase region, so locate
+    % the curve from its density first.
+    anc0 = thermoprops.helmholtz.ancillaries(data, data.Tmin_K);
+    if rho >= data.rho_reducing_molm3
+        if rho >= anc0.rhoBubble_molm3, return, end
+        rhoOf  = @(T) thermoprops.helmholtz.ancillaries(data, T).rhoBubble_molm3;
+        margin = @(T) iso.evalT(T).P - bubbleP(data, T);
+    else
+        if rho <= anc0.rhoDew_molm3, return, end
+        rhoOf  = @(T) thermoprops.helmholtz.ancillaries(data, T).rhoDew_molm3;
+        margin = @(T) dewP(data, T) - iso.evalT(T).P;
+    end
+    if (rhoOf(Tmc) - rho) * (rhoOf(data.Tmin_K) - rho) >= 0
+        iso.TLo = Tmc;                        % at the top of the two-phase region
+        return
+    end
+    T0 = fzero(@(T) log(rhoOf(T) / rho), [data.Tmin_K, Tmc]);
+    iso.TLo = T0;
+    for w = [0.05, 0.2, 1]
+        lo = max(T0 - w, data.Tmin_K);  hi = min(T0 + w, Tmc);
+        if margin(lo) >= 0
+            iso.TLo = lo;
+        elseif margin(hi) >= 0
+            iso.TLo = fzero(margin, [lo, hi]);
+            return
+        end
+    end
+end
+
+function grid = densityGrid(data, Pmin)
+% Densities to scan: the whole range, plus the bubble and dew densities, so that
+% narrow single-phase ranges beside the two-phase region are not stepped over.
+    rhoLo = Pmin / (data.R_JmolK * data.Tmax_K);
+    rhoHi = data.rhoMax_molm3;
+    grid  = [logspace(log10(rhoLo), log10(rhoHi), 40), ...
+             linspace(0.05 * rhoHi, rhoHi, 30)];
+    for T = linspace(data.Tmin_K, data.T_reducing_K, 30)
+        anc  = thermoprops.helmholtz.ancillaries(data, T);
+        grid = [grid, anc.rhoBubble_molm3, anc.rhoDew_molm3]; %#ok<AGROW>
+    end
+    grid = unique(grid) * data.M_kgmol;
 end
 
 function s = phaseSplit(data, fixedKey, fixedVal)

@@ -280,6 +280,76 @@ function spec = inversionSpec(data)
     spec.TBounds   = [data.Tmin_K, data.Tmax_K];
     spec.PBounds   = [1e-1, data.Pmax_Pa];
     spec.phaseSplit = @(fixedKey, fixedVal) phaseSplit(data, fixedKey, fixedVal);
+    dome = saturationTop(data);
+    spec.isochore = @(D) isochore(data, dome, D);
+    spec.DGrid    = @() densityGrid(data, dome, spec.PBounds(1));
+end
+
+function dome = saturationTop(data)
+% Saturation states at the two ends of the usable saturation curve.  Very close
+% to Tc the saturation solve fails or merges the two densities, so step toward
+% Tc only while the liquid and vapor densities keep approaching each other.
+    dome.bottom = thermoprops.helmholtz.saturationT(data, data.Tmin_K);
+    dome.TTop = data.Tmin_K;  dome.top = dome.bottom;
+    for dT = [2, 1, 0.5, 0.2, 0.1, 0.01, 0.001]
+        try
+            sat = thermoprops.helmholtz.saturationT(data, data.Tc_K - dT);
+        catch
+            break
+        end
+        if sat.rhoLiq_molm3 >= dome.top.rhoLiq_molm3 || ...
+           sat.rhoVap_molm3 <= dome.top.rhoVap_molm3 || ...
+           sat.rhoLiq_molm3 < 1.001 * sat.rhoVap_molm3
+            break
+        end
+        dome.TTop = data.Tc_K - dT;  dome.top = sat;
+    end
+end
+
+function iso = isochore(data, dome, D)
+% States at fixed density D for thermoprops.inversion.solvePair: single phase
+% from the saturation temperature of D upward.
+    rho = D / data.M_kgmol;
+    iso = [];
+    if rho > data.rhoMax_molm3, return, end
+    iso.evalT = @(T) thermoprops.helmholtz.propsTRho(data, T, rho);
+    iso.TLo   = data.Tmin_K;
+    iso.PLo   = 0;
+    if rho >= dome.bottom.rhoLiq_molm3 || rho <= dome.bottom.rhoVap_molm3
+        return                                % never two-phase above Tmin
+    elseif rho > dome.top.rhoLiq_molm3
+        side = "rhoLiq_molm3";
+    elseif rho < dome.top.rhoVap_molm3
+        side = "rhoVap_molm3";
+    else
+        iso.TLo = dome.TTop;  iso.PLo = dome.top.psat_Pa;
+        return
+    end
+    % Logarithms keep the vapor side, which spans many decades, well scaled.
+    satLog = @(T) log(thermoprops.helmholtz.saturationT(data, T).(side) / rho);
+    try
+        iso.TLo = fzero(satLog, [data.Tmin_K, dome.TTop]);
+        iso.PLo = thermoprops.helmholtz.saturationT(data, iso.TLo).psat_Pa;
+    catch
+        iso = [];                             % saturation solve failed
+    end
+end
+
+function grid = densityGrid(data, dome, Pmin)
+% Densities to scan: the whole range, plus the saturated densities, so that
+% narrow single-phase ranges beside the dome are not stepped over.
+    rhoLo = Pmin / (data.R_JmolK * data.Tmax_K);
+    rhoHi = data.rhoMax_molm3;
+    grid  = [logspace(log10(rhoLo), log10(rhoHi), 40), ...
+             linspace(0.05 * rhoHi, rhoHi, 30)];
+    for T = linspace(data.Tmin_K, dome.TTop, 30)
+        try
+            sat  = thermoprops.helmholtz.saturationT(data, T);
+            grid = [grid, sat.rhoLiq_molm3, sat.rhoVap_molm3]; %#ok<AGROW>
+        catch
+        end
+    end
+    grid = unique(grid) * data.M_kgmol;
 end
 
 function s = phaseSplit(data, fixedKey, fixedVal)

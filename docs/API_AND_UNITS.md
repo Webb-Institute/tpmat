@@ -373,9 +373,16 @@ two-phase exclusion interval; the layer recovers the state by bracketed
   bubble/saturation pressure) is searched first, so e.g. `(T,H)` resolves to
   the compressed-liquid pressure where liquid and gas values could both
   match; otherwise the first bracketed root scanning the interval upward is
-  taken. Two-unknown pairs use the nested 1-D solve of §4d (outer variable
-  `P`). `(H,U)` is accepted but near-collinear (degenerate) — prefer a pair
-  including `D` or `S`.
+  taken. Dense-fluid `H` falls and then rises with pressure at fixed `T`, so
+  `(T,H)` can match two pressures; one of them is returned.
+- **Pairs without `T` or `P` are solved along lines of constant density.** At
+  fixed `D`, each of `P`, `H`, `S` and `U` rises with `T` in the single-phase
+  region, so a pair that includes `D` has one root and a 1-D solve finds it.
+  `(H,S)`, `(S,U)` and `(H,U)` scan density instead of pressure, with grid
+  points on the saturation curve so that narrow single-phase ranges are not
+  stepped over. A fluid opts in by adding `isochore` and `DGrid` to its spec;
+  without them the nested solve of §4d is used. `(H,U)` is accepted but
+  near-collinear (degenerate) — prefer a pair including `D` or `S`.
 - **First consumer: Air** — all 8 anchored pairs and the 5 two-unknown pairs,
   single-phase only; any `Q` involvement still raises
   `ThermoPropsMAT:UnsupportedInputPair` (§4f). Validation: the approved
