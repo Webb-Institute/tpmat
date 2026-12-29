@@ -25,9 +25,7 @@ function demoAir()
 %   give the inputs in degR and psia.
 
     fprintf("\n=== ThermoPropsMAT Air (Lemmon 2000) manual sampler ===\n");
-    cfg = thermoprops.getConfig();
-    fprintf("Active unit system: %s\n", cfg.unitSystem);
-    fprintf("(values below are stated assuming SI mode)\n");
+    fprintf("Unit system: SI (all inputs and outputs below)\n");
 
     % -------------------------------------------------------------------------
     % 1. Single-phase (T,P) lookups across the surface.
