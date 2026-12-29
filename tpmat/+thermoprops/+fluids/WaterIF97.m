@@ -288,24 +288,29 @@ function value = invertPair2D(out, k1, v1, k2, v2)
             k1, k2);
     end
     % Try (inner=k1, match=k2); if that ordering fails to bracket, swap roles.
-    st = [];
-    try
-        st = solve2D(k1, v1, k2, v2);
-    catch err1
-        if err1.identifier ~= "ThermoPropsMAT:OutOfRange"
-            rethrow(err1)
+    % Steam below the triple-point pressure is searched last.
+    pMain = logspace(log10(611.657), log10(100e6), 32);   % triple .. 100 MPa
+    pMain([1, end]) = [611.657, 100e6];    % exact: round-off can pass the limit
+    pLow  = logspace(0, log10(611.657), 8);
+    tries = {k1, v1, k2, v2, pMain; k2, v2, k1, v1, pMain; k1, v1, k2, v2, pLow};
+    for i = 1:size(tries, 1)
+        try
+            st = solve2D(tries{i, :});
+            break
+        catch err
+            if err.identifier ~= "ThermoPropsMAT:OutOfRange" || i == size(tries, 1)
+                rethrow(err)
+            end
         end
-        st = solve2D(k2, v2, k1, v1);   % may itself throw OutOfRange
     end
     value = propFromState(out, st);
 end
 
-function st = solve2D(innerKey, innerVal, matchKey, matchVal)
+function st = solve2D(innerKey, innerVal, matchKey, matchVal, grid)
 % Outer 1-D solve in P: for each trial P, solve the inner anchored state from
 % (P, innerKey) and form the residual matchProp - matchVal.
     r    = @(P) residual2D(P, innerKey, innerVal, matchKey, matchVal);
-    grid = logspace(log10(611.657), log10(100e6), 32);   % triple .. 100 MPa
-    Pstar = scanForRoot(r, grid, innerKey, matchKey);
+    Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal);
     st    = solveAnchored("P", Pstar, innerKey, innerVal);
 end
 
@@ -319,22 +324,52 @@ function rval = residual2D(P, innerKey, innerVal, matchKey, matchVal)
     end
 end
 
-function Pstar = scanForRoot(r, grid, innerKey, matchKey)
-% First finite sign change of r over the P grid -> fzero.  None -> OutOfRange.
+function Pstar = scanForRoot(r, grid, innerKey, matchKey, matchVal)
+% First sign change of r over the P grid that holds a root.  None -> OutOfRange.
     vals = arrayfun(r, grid);
     for i = 1:numel(grid) - 1
         a = vals(i);  b = vals(i+1);
         if isfinite(a) && a == 0, Pstar = grid(i); return, end
         if isfinite(a) && isfinite(b) && a * b < 0
-            Pstar = fzero(r, [grid(i), grid(i+1)]);
-            return
+            [ok, Pstar] = bracketedRoot(r, [grid(i), grid(i+1)], matchKey, matchVal);
+            if ok, return, end
+        elseif isfinite(a) ~= isfinite(b)
+            [ok, Pstar] = edgeRoot(r, [grid(i), grid(i+1)], [a, b], matchKey, matchVal);
+            if ok, return, end
         end
+    end
+    if abs(vals(end)) <= 1e-9 * abs(matchVal)   % state on the 100 MPa limit
+        Pstar = grid(end);
+        return
     end
     error("ThermoPropsMAT:OutOfRange", ...
         "No unique state found for the two-unknown pair (%s,%s) in the " + ...
         "implemented Water/IF97 domain.\n" + ...
         "  The inputs may be inconsistent, degenerate (near-collinear), or " + ...
         "near the critical point.", innerKey, matchKey);
+end
+
+function [ok, x] = edgeRoot(r, xs, rs, key, target)
+% Root between a grid point with a state (finite r) and one without (NaN), such
+% as cold liquid whose inner solve leaves the 273.15 K limit.  Bisects toward
+% the edge of the valid range until r changes sign.
+    ok = false;  x = NaN;
+    iFin = find(isfinite(rs));
+    good = xs(iFin);  rGood = rs(iFin);  bad = xs(3 - iFin);
+    for k = 1:25
+        m = 0.5 * (good + bad);  rm = r(m);
+        if ~isfinite(rm)
+            bad = m;
+        elseif rm * rGood <= 0
+            [ok, x] = bracketedRoot(r, sort([good, m]), key, target);
+            return
+        else
+            good = m;  rGood = rm;
+        end
+    end
+    if abs(rGood) <= 1e-6 * abs(target)    % the state sits on the edge itself
+        ok = true;  x = good;
+    end
 end
 
 % -------------------------------------------------------------------------
@@ -386,9 +421,15 @@ function st = solveAtFixedP(P, consKey, consVal, hasSat, Psat, Tsat_)
         brackets = {[273.15, 1073.15]};
     end
     g = @(Tt) safeProp(consKey, Tt, P) - consVal;
-    [ok, T] = tryBracket(g, brackets);
+    [ok, T] = tryBracket(g, brackets, consKey, consVal);
     if ~ok
-        [ok, T] = tryBracket(g, {[273.15, 1073.15]});   % last-resort full range
+        [ok, T] = tryBracket(g, {[273.15, 1073.15]}, consKey, consVal);   % last-resort full range
+    end
+    if ~ok && consKey == "D"
+        % Cold water is densest near 277 K, so a density above its 273.15 K value
+        % matches on both sides of the peak.  Take the warmer state, which is the
+        % branch that every lower density resolves to.
+        [ok, T] = tryPastExtremum(g, [273.15, 280], brackets{1}(2), consKey, consVal);
     end
     if ok
         st = singleState(singlePhaseTP(T, P));
@@ -407,7 +448,7 @@ function st = solveAtFixedT(T, consKey, consVal, hasSat, Psat, Tsat_)
     else
         brackets = {[1, 100e6]};
     end
-    [ok, P] = tryBracket(g, brackets);
+    [ok, P] = tryBracket(g, brackets, consKey, consVal);
     if ok
         st = singleState(singlePhaseTP(T, P));
         return
@@ -424,6 +465,13 @@ function st = solveAtFixedT(T, consKey, consVal, hasSat, Psat, Tsat_)
                 return
             end
         end
+    end
+    % Liquid H, S and U can turn over with pressure, so a value past the turning
+    % point matches at two pressures.  Take the lower one, nearest saturation.
+    [ok, P] = tryPastExtremum(g, brackets{1}, brackets{1}(1), consKey, consVal);
+    if ok
+        st = singleState(singlePhaseTP(T, P));
+        return
     end
     raiseNoState("T", T, consKey, consVal);
 end
@@ -460,7 +508,7 @@ function [hasSat, Psat, Tsat_] = satBoundary(fixedKey, fixedVal)
         end
     else  % fixedKey == "T"
         T = fixedVal;
-        if T >= 273.16 && T <= 647.096
+        if T >= 273.15 && T <= 647.096        % Eq.30 holds down to 273.15 K
             Tsat_ = T; Psat = pSat(T); hasSat = true;
         end
     end
@@ -540,9 +588,9 @@ function value = propFromState(out, st)
     value = st.(out);
 end
 
-function [ok, x] = tryBracket(g, brackets)
-% Return the root of the first interval that brackets a sign change (fzero,
-% base MATLAB, stays within the interval).  ok=false when none brackets.
+function [ok, x] = tryBracket(g, brackets, consKey, consVal)
+% Return the root of the first interval whose sign change holds one (fzero,
+% base MATLAB, stays within the interval).  ok=false when none does.
     ok = false; x = NaN;
     for i = 1:numel(brackets)
         a = brackets{i}(1);  b = brackets{i}(2);
@@ -552,11 +600,47 @@ function [ok, x] = tryBracket(g, brackets)
         if ga == 0, ok = true; x = a; return, end
         if gb == 0, ok = true; x = b; return, end
         if ga * gb < 0
-            x = fzero(g, [a, b]);
-            ok = true;
-            return
+            [ok, x] = bracketedRoot(g, [a, b], consKey, consVal);
+            if ok, return, end
         end
     end
+end
+
+function [ok, x] = tryPastExtremum(g, range, xEnd, consKey, consVal)
+% Root of a g that has the same sign at both ends of its interval but reaches
+% zero in between.  Locates the turning point of g inside range (fminbnd, base
+% MATLAB), then solves between that point and xEnd.
+    ok = false; x = NaN;
+    ga = g(range(1));
+    if ~(range(1) < range(2)) || ~isfinite(ga) || ga == 0, return, end
+    s = sign(ga);
+    [xm, gm] = fminbnd(@(xx) s * g(xx), range(1), range(2));
+    if abs(gm) <= 1e-9 * abs(consVal)      % the target is the extreme value
+        ok = true; x = xm;
+    elseif gm < 0
+        [ok, x] = tryBracket(g, {sort([xm, xEnd])}, consKey, consVal);
+    end
+end
+
+function [ok, x] = bracketedRoot(g, bracket, key, target)
+% fzero on a sign-changing bracket, accepted only if g really vanishes there.
+% fzero also converges on a jump, such as density across the saturation line,
+% and returns a point where the property does not match the target.
+%
+% IF97 properties also step slightly where two regions meet.  A target inside
+% such a step has no exact root, so a step is accepted when both of its sides
+% are within the mismatch IF97 allows at a region boundary (0.05 % in v,
+% 0.2 kJ/kg in h, 0.2 J/(kg*K) in s).  Checking both sides rules out the
+% saturation line even when the target is close to one side of it.
+    [x, gx] = fzero(g, bracket);
+    if abs(gx) <= 1e-9 * abs(target), ok = true; return, end
+    switch key
+        case "D",  tol = 5e-4 * abs(target);
+        case "S",  tol = 0.2;
+        otherwise, tol = 200;              % H, U
+    end
+    sides = [max(bracket(1), x * (1 - 1e-8)), min(bracket(2), x * (1 + 1e-8))];
+    ok = all(abs([gx, g(sides(1)), g(sides(2))]) <= tol);   % false for NaN
 end
 
 function x = safeProp(key, T, P)
@@ -755,14 +839,25 @@ function rho = region3SolveRho(P, T)
 % root) when P < psat(T).  Restricting the bracket to the stable branch with the
 % saturated densities makes p(rho) monotonic over the search interval, so the
 % root is unique again.  (Fixes near-saturation Region-3 root choice.)
+%
+% The bracket ends at deltaMax.  In Region 3, p(deltaMax) is above 100 MPa at
+% every T and p still rises with density there.  At higher density the EOS turns
+% over (at 623.15 K, p < 0 at delta = 3), so a wider bracket can miss the root.
     Tc   = 647.096;
     rhoc = 322;
+    deltaMax = 2.4;
     if T < Tc
         ps = pSat(T);
         [rhoL, rhoV, resolved] = trySatRho(T);
         if resolved
             if P >= ps
-                rho = region3RhoBracket(P, T, rhoL/rhoc, 3.0);   % liquid branch
+                if region3Pressure(rhoL/rhoc, Tc/T, T) >= P
+                    rho = rhoL;            % P equals psat to round-off
+                else
+                    rho = region3RhoBracket(P, T, rhoL/rhoc, deltaMax);  % liquid
+                end
+            elseif region3Pressure(rhoV/rhoc, Tc/T, T) <= P
+                rho = rhoV;                % P equals psat to round-off
             else
                 rho = region3RhoBracket(P, T, 1e-6, rhoV/rhoc);  % vapor branch
             end
@@ -772,7 +867,7 @@ function rho = region3SolveRho(P, T)
         % separated; the loop is negligibly shallow there, so the full-range
         % solve is accurate enough.  Fall through to it.
     end
-    rho = region3RhoBracket(P, T, 1e-6, 3.0);   % supercritical / unresolved
+    rho = region3RhoBracket(P, T, 1e-6, deltaMax);   % supercritical / unresolved
 end
 
 function [rhoL, rhoV, resolved] = trySatRho(T)
