@@ -456,25 +456,14 @@ coefficient data in `thermoprops.fluids.co2Data`), basis: Span & Wagner
 full-dome framework fluid (true saturation line, vapor quality, two-phase
 mixtures).
 
-- **Nonanalytic critical-region terms OMITTED.** The Span-Wagner CO₂ residual
-  contains three nonanalytic (critical-region) terms that the current
-  Helmholtz engine does not implement (implementing that term family is a
-  separate, owner-gated engine extension; see TASKS.md "Future candidate
-  tasks").  Dropping them keeps `D, H, S, U` within `1 %` of CoolProp over the
-  whole surface, but degrades `cp` (`C`) in a neighborhood of the critical
-  point (it rides the supercritical Widom line).
-- **Near-critical exclusion band.** To avoid returning unvalidated values, a
-  conservative rectangle — `296 K ≤ T ≤ 316 K` **and** `6.6 MPa ≤ P ≤
-  10.0 MPa` — raises `ThermoPropsMAT:OutOfRange` for **all** queries whose
-  resolved state lands inside it (forward `(T,P)`, saturation whose
-  `(Tsat,psat)` falls in the band, and inversions that resolve there).  The
-  band was sized from the measured deviation of the truncated EOS vs CoolProp
-  `"HEOS::CarbonDioxide"`: the worst `cp` deviation along the critical/Widom
-  ridge (~1.5 %) is contained by the band; `D/H/S/U` stay `≤0.6 %` there but
-  the band is applied to all outputs as a conservative guard.  The three
-  omitted terms are recorded in `co2Data.nonAnalyticOmitted` for traceability.
-  **Owner review item:** this band is the implementer's proposal per TASK-013;
-  the owner may tighten/loosen it.
+- **Complete EOS.** All 42 residual terms are evaluated, including the three
+  nonanalytic critical-region terms (`data.residual.nonAnalytic`, evaluated by
+  `thermoprops.helmholtz.alphaRDerivs`). The critical region is in scope.
+- **Critical-point guard.** A rectangle around the critical point itself,
+  `304.127 K ≤ T ≤ 304.129 K` **and** `7.3771 MPa ≤ P ≤ 7.3775 MPa`, raises
+  `ThermoPropsMAT:OutOfRange` for **all** queries whose resolved state lands
+  inside it (forward `(T,P)`, saturation, and inversions).  `cp` diverges there
+  and `(T,P)` does not resolve density in double precision.
 - **Input pairs:** `(T,P)` forward; `(P,Q)`/`(T,Q)` saturation & two-phase
   mixtures; anchored pairs (`T` or `P` plus one of `{D,H,S,U}`) with P-anchor
   two-phase handoff and `Q` output; two-unknown pairs from `{D,H,S,U}`
@@ -482,10 +471,9 @@ mixtures).
 - **Outputs:** `D, H, S, U, C` (single-phase) plus `Q`, and `T`/`P`
   pass-through.  `C` (cp) is undefined on the two-phase dome →
   `ThermoPropsMAT:NoImplementedModel`.
-- **Saturation coverage:** triple point up to the near-critical band,
-  `216.592 K ≤ Tsat`; the top of the dome (`Tsat ≳ 296 K`, where `psat` enters
-  the band) raises `OutOfRange`.  Sublimation (`T <` triple point) is out of
-  scope.
+- **Saturation coverage:** `216.592 K ≤ Tsat < 304.127 K`, i.e. the triple
+  point to 1.2 mK below `Tc = 304.1282 K`.  Sublimation (`T <` triple point) is
+  out of scope.
 - **Validity (Span-Wagner / CoolProp range):** `216.592 K ≤ T ≤ 2000 K`,
   `0 < P ≤ 800 MPa`, fluid side of the melting line (CO₂
   `polynomial_in_Theta` melting curve; solid region → `OutOfRange`).  Note the
@@ -504,10 +492,12 @@ mixtures).
 - **Coefficient provenance:** the framework-fluid policy (§4h, owner-accepted
   2026-06-16) — EOS coefficients and the ideal-gas datum are transcribed from
   the pinned CoolProp 7.2.0 `"HEOS::CarbonDioxide"` data
-  (`CP.get_fluid_param_string`), **minus** the unsupported nonanalytic terms.
+  (`CP.get_fluid_param_string`).
 - **Reference backend:** CoolProp `"HEOS::CarbonDioxide"` (CoolProp 7.2.0),
-  fixture `tests/fixtures/co2_spanwagner1996_reference.json` (140 cases, all
-  outside the near-critical band), ≤ 1 % band.
+  fixture `tests/fixtures/co2_spanwagner1996_reference.json` (140 cases, ≤ 1 %
+  band) and `tests/fixtures/co2_criticalregion_reference.json` (543
+  cases: 296–316 K, 6.6–10 MPa, the top of the dome, and four states just
+  outside; held to 1e-6).
 
 ## 4j. Ammonia — Gao-2020 pure-fluid Helmholtz EOS (TASK-014)
 

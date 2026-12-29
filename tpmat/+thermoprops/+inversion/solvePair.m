@@ -301,6 +301,22 @@ function st = solve2D(spec, innerKey, innerVal, matchKey, matchVal)
             end
         end
     end
+    % Second pass: a root can sit between a finite point and a neighbour with no
+    % single-phase state (typically just above the dome, near the critical
+    % point).  Refine toward that boundary.
+    for i = 1:numel(grid) - 1
+        a = vals(i);  b = vals(i + 1);
+        ok = false;
+        if isfinite(b) && ~isfinite(a)
+            [ok, Pstar] = nanEdgeBracket(r, grid(i), grid(i + 1), b, matchVal);
+        elseif isfinite(a) && ~isfinite(b)
+            [ok, Pstar] = nanEdgeBracket(r, grid(i + 1), grid(i), a, matchVal);
+        end
+        if ok
+            st = solveAnchored(spec, "P", Pstar, innerKey, innerVal);
+            return
+        end
+    end
     error("ThermoPropsMAT:OutOfRange", ...
         "%s: no unique state found for the two-unknown pair (%s,%s) in the " + ...
         "implemented domain.\n  The inputs may be inconsistent, degenerate " + ...

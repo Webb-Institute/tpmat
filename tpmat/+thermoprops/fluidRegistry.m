@@ -269,14 +269,14 @@ function registry = fluidRegistry(varargin)
     co2.singlePhaseStateFn = @(T,P) thermoprops.fluids.singlePhaseForward(thermoprops.fluids.co2Data(), T, P);
     co2.referenceBackend = "HEOS::CarbonDioxide";
     co2.referenceBasis   = "Span & Wagner (1996), J. Phys. Chem. Ref. Data " + ...
-        "25(6), 1509-1596 (pure-fluid Helmholtz EOS; nonanalytic " + ...
-        "critical-region terms omitted, see near-critical exclusion band)";
+        "25(6), 1509-1596 (pure-fluid Helmholtz EOS, including " + ...
+        "the nonanalytic critical-region terms)";
 
     % Full-dome framework fluid: true saturation line, vapor quality and
     % two-phase mixtures supported.  Same pair set as Nitrogen.
     %   (T,P): single-phase forward (gas, liquid, supercritical).
     %   (P,Q),(T,Q): saturation line and two-phase mixtures, triple point up to
-    %     the near-critical band.
+    %     304.127 K (just below Tc = 304.1282 K).
     %   Anchored 1-D inversions: one anchor (T or P) + one constraint {D,H,S,U};
     %     any supported output, with automatic two-phase handoff (P-anchor).
     %   Two-unknown inversions: both inputs in {D,H,S,U} (single-phase scope).
@@ -286,9 +286,9 @@ function registry = fluidRegistry(varargin)
         ["T","D"], ["T","H"], ["T","S"], ["T","U"], ...
         ["H","S"], ["D","H"], ["D","S"], ["D","U"], ["S","U"] };
 
-    % Span-Wagner / CoolProp validity range.  A near-critical exclusion band
-    % (296-316 K and 6.6-10.0 MPa) raises OutOfRange because the omitted
-    % nonanalytic terms exceed the 1% envelope there (cp); see co2Data.m.
+    % Span-Wagner / CoolProp validity range.  Only a sliver around the
+    % critical point (304.127-304.129 K and 7.3771-7.3775 MPa), where cp
+    % diverges, raises OutOfRange; see co2Data.m.
     cvr.T_K_min  = 216.592;     % triple-point temperature
     cvr.T_K_max  = 2000.0;
     cvr.P_Pa_min = 0;           % exclusive lower bound; P must be > 0
