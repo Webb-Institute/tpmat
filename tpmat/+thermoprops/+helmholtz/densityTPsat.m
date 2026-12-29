@@ -56,11 +56,19 @@ function rhoMol = densityTPsat(data, T, P)
     if P >= psat
         % Compressed-liquid branch: rho >= saturated-liquid density.
         lo = sat.rhoLiq_molm3;            % f(lo) = psat - P <= 0
+        if f(lo) >= 0                     % P = psat to round-off: no bracket
+            rhoMol = lo;
+            return
+        end
         hi = expandUp(f, 1.01 * sat.rhoLiq_molm3, rhoMax);
     else
         % Superheated-vapor branch: rho <= saturated-vapor density.
         lo = 1e-9;                        % f(lo) < 0  (p -> 0 as rho -> 0)
         hi = sat.rhoVap_molm3;            % f(hi) = psat - P > 0
+        if f(hi) <= 0                     % P = psat to round-off: no bracket
+            rhoMol = hi;
+            return
+        end
     end
 
     rhoMol = fzero(f, [lo, hi]);
