@@ -49,8 +49,8 @@ function value = Isobutane(outputKey, inputKey1, inputValue1, inputKey2, inputVa
 %     point to critical point (113.73 K <= Tsat < 407.817 K).  Outside ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-016 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies isobutane's

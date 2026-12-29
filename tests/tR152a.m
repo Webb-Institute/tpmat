@@ -1,5 +1,5 @@
 classdef tR152a < matlab.unittest.TestCase
-% tR152a  Validation tests for the native R152a model (TASK-027).
+% tR152a  Validation tests for the native R152a model.
 %
 %   Validates thermoprops.fluids.R152a (Outcalt & McLinden 1996 pure-fluid
 %   Helmholtz EOS, evaluated through the data-driven thermoprops.helmholtz engine

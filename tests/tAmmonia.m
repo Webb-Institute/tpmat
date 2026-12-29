@@ -1,10 +1,10 @@
 classdef tAmmonia < matlab.unittest.TestCase
-% tAmmonia  Validation tests for the native Ammonia model (TASK-014).
+% tAmmonia  Validation tests for the native Ammonia model.
 %
 %   Validates thermoprops.fluids.Ammonia (Gao et al. 2020 pure-fluid Helmholtz
 %   EOS, evaluated through the data-driven thermoprops.helmholtz engine via the
 %   shared full-dome driver thermoprops.fluids.frameworkFluid).  Ammonia is the
-%   first fluid to exercise the Gao "type-B" residual term family (TASK-020):
+%   first fluid to exercise the Gao "type-B" residual term family:
 %   its pinned CoolProp EOS carries two ResidualHelmholtzGaoB terms alongside
 %   the power/exponential and Gaussian families.  All three are evaluated, so
 %   the EOS is complete — no omitted-term exclusion band, and CoolProp declares

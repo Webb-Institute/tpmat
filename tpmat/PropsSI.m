@@ -7,7 +7,7 @@ function value = PropsSI(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %   PropsSI(Output, Name1, Prop1, Name2, Prop2, Fluid) and ALWAYS operates in SI.
 %   It is a thin wrapper kept for users familiar with CoolProp; the primary
 %   MATLAB-native entry point is FluidProps, which takes an optional 7th argument
-%   to select the unit system per call (TASK-036).
+%   to select the unit system per call.
 %
 %   PropsSI simply forwards to FluidProps with the SI unit system pinned, so it is
 %   independent of any PropsConfig session setting and has no side effect on it.

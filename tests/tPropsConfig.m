@@ -192,7 +192,7 @@ classdef tPropsConfig < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % TASK-045 — unit-system value renamed "USCS" -> "US"
+        % Unit-system value renamed "USCS" -> "US"
         % =====================================================================
 
         function testLegacyUSCSSetterRejected(tc)

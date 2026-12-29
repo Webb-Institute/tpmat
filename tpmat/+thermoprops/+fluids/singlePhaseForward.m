@@ -15,7 +15,7 @@ function st = singlePhaseForward(data, T_K, P_Pa)
 %   This is the fast forward kernel shared by frameworkFluid (its (T,P) branch
 %   and the forward evaluator the inversion layer inverts). It is also the
 %   intended single-pass helper for callers that already hold a resolved (T,P)
-%   (e.g. FluidState, TASK-031; a vectorized (T,P) loop, TASK-030), letting them
+%   (e.g. FluidState; a vectorized (T,P) loop), letting them
 %   avoid the full driver's saturation/inversion overhead. It is package-internal
 %   (no public API change).
 %

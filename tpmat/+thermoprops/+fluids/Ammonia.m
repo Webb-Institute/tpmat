@@ -14,7 +14,7 @@ function value = Ammonia(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %   Ammonia is a FULL-DOME framework fluid (true saturation line), so it
 %   supports vapor quality (Q) and two-phase mixtures, computed from the
 %   equation of state itself (EOS-consistent Maxwell construction).  It is the
-%   first fluid to use the Gao "type-B" residual term family (TASK-020): its
+%   first fluid to use the Gao "type-B" residual term family: its
 %   pinned CoolProp EOS carries two ResidualHelmholtzGaoB terms alongside the
 %   power/exponential and Gaussian families.  All three families are evaluated,
 %   so the EOS is complete — there is no omitted-term exclusion band (contrast
@@ -49,8 +49,8 @@ function value = Ammonia(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %     point to critical point (195.495 K <= Tsat < 405.56 K).  Outside ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-014 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies ammonia's

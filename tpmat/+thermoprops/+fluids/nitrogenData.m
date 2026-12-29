@@ -24,7 +24,7 @@ function data = nitrogenData()
 %   table-rounding precision.  The ideal-gas lead constants a1, a2 also fix the
 %   reference-state datum to the CoolProp "HEOS::Nitrogen" default with no
 %   offset (see referenceState below).  This intentionally differs from the Air
-%   precedent (TASK-009 transcribed the journal PDF and reconciled M / datum
+%   precedent (which transcribed the journal PDF and reconciled M / datum
 %   separately); the owner accepted the CoolProp-derived source for the
 %   multiparameter framework fluids.
 %
@@ -141,7 +141,7 @@ function data = nitrogenData()
 
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % Liquid molar density stays below this within the 2200 MPa envelope.
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.  Dense profiling point 200 K / 50 MPa: iterations 10 -> 7.

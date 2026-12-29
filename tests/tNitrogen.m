@@ -1,5 +1,5 @@
 classdef tNitrogen < matlab.unittest.TestCase
-% tNitrogen  Validation tests for the native Nitrogen model (TASK-012).
+% tNitrogen  Validation tests for the native Nitrogen model.
 %
 %   Validates thermoprops.fluids.Nitrogen (Span et al. 2000 pure-fluid
 %   Helmholtz EOS, evaluated through the data-driven thermoprops.helmholtz
@@ -202,7 +202,7 @@ classdef tNitrogen < matlab.unittest.TestCase
         end
 
         function testUSCSCryogenic(tc)
-            % Far-from-ambient USCS round trip (cryogenic; per TASK-012 scope).
+            % Far-from-ambient USCS round trip (cryogenic).
             original = thermoprops.getConfig();
             PropsConfig("setUnitSystem", "US");
             tc.addTeardown(@() PropsConfig("setUnitSystem", original.unitSystem));
@@ -213,7 +213,7 @@ classdef tNitrogen < matlab.unittest.TestCase
                 c = cases(k);
                 iv1 = thermoprops.convertOutputFromSI(c.inputKey1, c.inputValue1, "US");
                 iv2 = thermoprops.convertOutputFromSI(c.inputKey2, c.inputValue2, "US");
-                % USCS selected via the FluidProps per-call 7th argument (TASK-036).
+                % USCS selected via the FluidProps per-call 7th argument.
                 got = FluidProps(c.outputKey, c.inputKey1, iv1, c.inputKey2, iv2, "Nitrogen", "US");
                 exp = thermoprops.convertOutputFromSI(c.outputKey, c.expectedValue, "US");
                 tc.verifyEqual(got, exp, "RelTol", c.relativeTolerance, sprintf( ...

@@ -79,19 +79,19 @@ function value = WaterIF97(outputKey, inputKey1, inputValue1, inputKey2, inputVa
         value  = extractOutput(out, props, "saturation/two-phase (T,Q)");
 
     elseif any(keys == "P") && constraintMember(keys, "P")
-        % Pressure-anchored 1-D inversion: (P,H) (P,S) (P,U) (P,D)  [TASK-006].
-        % Also subsumes (H,P)->Q from TASK-005 (two-phase quality).
+        % Pressure-anchored 1-D inversion: (P,H) (P,S) (P,U) (P,D).
+        % Also subsumes (H,P)->Q (two-phase quality).
         [P, consKey, consVal] = pickAnchor(k1, inputValue1, k2, inputValue2, "P");
         value = invertPair1D(out, "P", P, consKey, consVal);
 
     elseif any(keys == "T") && constraintMember(keys, "T")
-        % Temperature-anchored 1-D inversion: (T,D) (T,H) (T,S) (T,U)  [TASK-006].
+        % Temperature-anchored 1-D inversion: (T,D) (T,H) (T,S) (T,U).
         [T, consKey, consVal] = pickAnchor(k1, inputValue1, k2, inputValue2, "T");
         value = invertPair1D(out, "T", T, consKey, consVal);
 
     elseif bothConstraints(keys)
         % Two-unknown inversion (Phase 2): both inputs in {D,H,S,U} —
-        % (H,S) (D,H) (D,S) (D,U) (H,U) (S,U).  [TASK-006 modification]
+        % (H,S) (D,H) (D,S) (D,U) (H,U) (S,U).
         value = invertPair2D(out, k1, inputValue1, k2, inputValue2);
 
     else
@@ -262,8 +262,8 @@ function props = saturationMix(Ts, P, Q, out)
 end
 
 % =========================================================================
-% Input-pair inversion — TASK-006 (Phase 1 anchored + Phase 2 two-unknown)
-%                         and TASK-005 (H,P)->Q
+% Input-pair inversion (Phase 1 anchored + Phase 2 two-unknown)
+%                       and (H,P)->Q
 % =========================================================================
 function value = invertPair1D(out, fixedKey, fixedVal, consKey, consVal)
 % Anchored 1-D inversion.  One independent variable (fixedKey, "T" or "P") is
@@ -754,7 +754,7 @@ function rho = region3SolveRho(P, T)
 % saturation pressure: liquid (largest root) when P >= psat(T), vapor (smallest
 % root) when P < psat(T).  Restricting the bracket to the stable branch with the
 % saturated densities makes p(rho) monotonic over the search interval, so the
-% root is unique again.  (TASK-007: fixes near-saturation Region-3 root choice.)
+% root is unique again.  (Fixes near-saturation Region-3 root choice.)
     Tc   = 647.096;
     rhoc = 322;
     if T < Tc

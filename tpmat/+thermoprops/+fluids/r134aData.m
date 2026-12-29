@@ -84,8 +84,7 @@ function data = r134aData()
     % forward (T,P) is unaffected: states above 373.8 K route through the
     % (robust, monotonic) supercritical density branch of densityTPsat.  The
     % true critical point (374.212 K / 4.059 MPa) is recorded in the comment
-    % above and in docs/API_AND_UNITS.md §4m.  See OWNER REVIEW note in the
-    % TASK-017 report.
+    % above and in docs/API_AND_UNITS.md §4m.
     data.Tc_K  = 373.8;              % operational saturation/dome guard, K
     data.pc_Pa = 4025170.1;          % psat(373.8 K) -- operational (P,Q) guard pressure
     data.rhoc_molm3 = 4978.830171;   % EOS reducing density (documentary)
@@ -158,7 +157,7 @@ function data = r134aData()
     % Compressed-liquid molar density to 70 MPa peaks well under the cap
     % (rhoc ~4979 mol/m^3; the cold dense liquid at 170 K / 70 MPa is
     % ~16256 mol/m^3, measured against CoolProp).
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.

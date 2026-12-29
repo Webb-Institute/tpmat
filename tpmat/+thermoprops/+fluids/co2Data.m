@@ -165,7 +165,7 @@ function data = co2Data()
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % Liquid molar density stays below ~36420 mol/m^3 within the 800 MPa
     % envelope; cap is set generously above that.
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root.  Dense
     % profiling point 350 K / 50 MPa: iterations 10 -> 11 (bracket is tighter;

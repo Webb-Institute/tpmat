@@ -17,7 +17,7 @@ function S = FluidState(inputKey1, inputValue1, inputKey2, inputValue2, fluidNam
 %     inputValue2  Second input value (scalar).Finite scalar double.
 %     fluidName    Fluid identifier.           String or char, e.g. "Water".
 %     unitSystem   Unit system for this call (optional). "SI" (default) or "US".
-%                  Same per-call mechanism as FluidProps (TASK-036): inputs are
+%                  Same per-call mechanism as FluidProps: inputs are
 %                  read in, and outputs returned in, the selected unit system.
 %
 %   Returns
@@ -39,8 +39,8 @@ function S = FluidState(inputKey1, inputValue1, inputKey2, inputValue2, fluidNam
 %     For a (T,P) input on a fluid that exposes a single-phase struct evaluator
 %     (the Helmholtz framework fluids — Nitrogen, CO2, Ammonia, Propane,
 %     Isobutane), FluidState resolves every field from ONE density solve via the
-%     registry's singlePhaseStateFn (thermoprops.fluids.singlePhaseForward,
-%     TASK-032). All other input pairs, and fluids without a fast evaluator
+%     registry's singlePhaseStateFn (thermoprops.fluids.singlePhaseForward).
+%     All other input pairs, and fluids without a fast evaluator
 %     (Water/IF97, pseudo-pure Air), fall back to per-field FluidProps calls.
 %     Both paths return identical values and the same error identifiers.
 %
@@ -60,7 +60,7 @@ function S = FluidState(inputKey1, inputValue1, inputKey2, inputValue2, fluidNam
     end
 
     % Fast single-pass path: a (T,P) input on a fluid that exposes a single-phase
-    % struct evaluator resolves every field from one density solve (TASK-032).
+    % struct evaluator resolves every field from one density solve.
     % Returns [] when the input/fluid is not eligible, so the fallback below runs.
     fast = trySinglePhaseFast(inputKey1, inputValue1, inputKey2, inputValue2, ...
                               fluidName, unitSystem);

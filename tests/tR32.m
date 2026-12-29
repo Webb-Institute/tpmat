@@ -1,5 +1,5 @@
 classdef tR32 < matlab.unittest.TestCase
-% tR32  Validation tests for the native R32 model (TASK-018).
+% tR32  Validation tests for the native R32 model.
 %
 %   Validates thermoprops.fluids.R32 (Tillner-Roth & Yokozeki 1997 pure-fluid
 %   Helmholtz EOS, evaluated through the data-driven thermoprops.helmholtz

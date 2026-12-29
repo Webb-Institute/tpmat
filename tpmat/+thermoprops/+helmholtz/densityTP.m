@@ -71,7 +71,7 @@ function rhoMol = densityTP(data, T, P)
         end
     else
         % --- At/above the maxcondentherm: monotonic isotherm, single root ----
-        % Two-sided seed bracket (TASK-033): a narrow sign-changing bracket
+        % Two-sided seed bracket: a narrow sign-changing bracket
         % around the ideal-gas density seed P/(R*T) instead of the former wide
         % [1e-9, hi], which placed the lower bound far below the root for dense
         % supercritical states.  The root is unchanged (isotherm is monotonic).
@@ -113,7 +113,7 @@ function [lo, hi] = bracketSeed(f, seed, rhoMax)
     % supercritical case where Z>1) it expands downward toward rho -> 0, where
     % p -> 0 guarantees a sign change.  Same OutOfRange cap behaviour as
     % expandUp.  Yields the identical fzero root as the former [1e-9, hi]
-    % bracket in fewer iterations (TASK-033).
+    % bracket in fewer iterations.
     seed = min(max(seed, 1e-9), rhoMax);
     fs = f(seed);
     if fs < 0

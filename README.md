@@ -37,7 +37,7 @@ addpath("path/to/thermopropsmat/tpmat");   % use fullfile / your OS path
 That is the whole installation. Only `tpmat/` is needed by end users;
 `tests/`, `examples/`, and `docs/` are not required to run the library.
 
-> **Upgrading from an earlier checkout (TASK-045):** the library folder was
+> **Upgrading from an earlier checkout:** the library folder was
 > renamed `matlab/` → `tpmat/`, and the per-call unit-system value was shortened
 > `"USCS"` → `"US"`. Update your path call from `addpath("matlab")` to
 > `addpath("tpmat")`, and pass `"US"` (not `"USCS"`) as the trailing unit-system

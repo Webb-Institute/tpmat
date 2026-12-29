@@ -1,11 +1,10 @@
 classdef tVectorized < matlab.unittest.TestCase
-% tVectorized  Tests for vectorized (column-vector) PropsSI calls (TASK-030).
+% tVectorized  Tests for vectorized (column-vector) PropsSI calls.
 %
 %   PropsSI accepts equal-length column vectors for the two input VALUES and
 %   returns a column vector evaluated element-wise.  outputKey, the input keys,
 %   and fluidName remain scalar.  There is no broadcasting: the two value
-%   vectors must have the same length (scalar+vector is rejected), per the
-%   owner decision recorded in TASKS.md TASK-030.
+%   vectors must have the same length (scalar+vector is rejected).
 %
 %   Tests cover:
 %     - Vector result equals element-wise scalar calls (Water and Nitrogen).
@@ -112,7 +111,7 @@ classdef tVectorized < matlab.unittest.TestCase
         % =====================================================================
 
         function testUSCSVectorRoundTrip(tc)
-            % USCS is selected via the FluidProps per-call 7th argument (TASK-036);
+            % USCS is selected via the FluidProps per-call 7th argument;
             % the vector path must honour it and match element-wise scalar calls.
             Tv = [540; 900; 1260];     % degR  (300, 500, 700 K)
             Pv = [145; 145; 145];      % psia

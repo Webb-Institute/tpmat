@@ -4,7 +4,7 @@ function defs = unitDefinitions(varargin)
 %
 %   defs = thermoprops.unitDefinitions()
 %       Built once per MATLAB session and cached in a persistent variable
-%       (TASK-044 O2), mirroring the thermoprops.getConfig pattern; subsequent
+%      , mirroring the thermoprops.getConfig pattern; subsequent
 %       calls return the cached struct unchanged.
 %
 %   thermoprops.unitDefinitions("clearCache")

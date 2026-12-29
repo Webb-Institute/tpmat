@@ -16,15 +16,8 @@
     <param.platforms />
     <param.guid>3fd053f9-9e1b-418f-adba-51042961966e</param.guid>
     <param.exclude.filters>tests
-prompts
 tools
-docs/release
 docs/API_AND_UNITS.md
-docs/OWNER_REVIEW.md
-AGENTS.md
-CLAUDE.md
-PROJECT.md
-TASKS.md
 .gitignore
 .gitattributes
 .git

@@ -10,7 +10,7 @@ function value = FluidProps(outputKey, inputKey1, inputValue1, inputKey2, inputV
 %   selects the unit system for that call only.
 %   All internal calculations and model evaluations use SI.
 %
-%   Unit system (per-call; TASK-036)
+%   Unit system (per-call)
 %     The optional 7th argument unitSystem is "SI" (default) or "US" and applies
 %     to that call only. When omitted, FluidProps operates in SI REGARDLESS of any
 %     PropsConfig("setUnitSystem", ...) session setting — each call is explicit and
@@ -80,7 +80,7 @@ function value = FluidProps(outputKey, inputKey1, inputValue1, inputKey2, inputV
 
     % --- Step 1: validate the unit system (per-call; default SI). -------------
     % PropsConfig is intentionally NOT read here: each FluidProps call is explicit
-    % about its unit system (TASK-036). Pass PropsConfig("get").unitSystem to honour
+    % about its unit system. Pass PropsConfig("get").unitSystem to honour
     % a session setting.
     if ~ismember(unitSystem, ["SI", "US"])
         error("ThermoPropsMAT:InvalidUnitSystem", ...
@@ -100,7 +100,7 @@ function value = FluidProps(outputKey, inputKey1, inputValue1, inputKey2, inputV
     % per-call unit system (no PropsConfig read).
     cfg = struct("unitSystem", unitSystem);
 
-    % --- Step 3 (hoisted; TASK-044 O3): resolve the SI conversion factors once. -
+    % --- Step 3 (hoisted): resolve the SI conversion factors once. ------------
     % inputKey1/inputKey2/outputKey are constant across elements, so the
     % canonical-key lookup and toSI factor (thermoprops.convertInputsToSI /
     % convertOutputFromSI's own logic) only need to run once per call, not once

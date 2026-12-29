@@ -1,5 +1,5 @@
 classdef tPropane < matlab.unittest.TestCase
-% tPropane  Validation tests for the native Propane model (TASK-015).
+% tPropane  Validation tests for the native Propane model.
 %
 %   Validates thermoprops.fluids.Propane (Lemmon, McLinden & Wagner 2009
 %   pure-fluid Helmholtz EOS, evaluated through the data-driven

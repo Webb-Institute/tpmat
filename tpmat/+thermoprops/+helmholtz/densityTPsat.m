@@ -31,7 +31,7 @@ function rhoMol = densityTPsat(data, T, P)
         % Supercritical isotherm is monotonic in rho, so the root is unique and
         % any bracket containing it yields the same fzero result.  Two-sided
         % geometric expansion around the ideal-gas seed P/(R*T) keeps the
-        % bracket narrow (TASK-033), cutting fzero iterations relative to the
+        % bracket narrow, cutting fzero iterations relative to the
         % former wide [1e-9, hi] bracket whose lower bound sat far below the
         % root for dense supercritical states.
         [lo, hi] = bracketSeed(f, P / (data.R_JmolK * T), rhoMax);
@@ -47,7 +47,7 @@ function rhoMol = densityTPsat(data, T, P)
         % Immediate near-critical region (saturation roots merged): fall back
         % to a solve over the seed bracket.  The van der Waals loop is
         % negligibly shallow here, so a single bracket recovers the physical
-        % root (TASK-033 seed bracketing applied here too).
+        % root (seed bracketing applied here too).
         [lo, hi] = bracketSeed(f, P / (data.R_JmolK * T), rhoMax);
         rhoMol = fzero(f, [lo, hi]);
         return
@@ -106,7 +106,7 @@ function [lo, hi] = bracketSeed(f, seed, rhoMax)
     % supercritical case where Z>1) it expands downward toward rho -> 0, where
     % p -> 0 guarantees a sign change.  Same OutOfRange cap behaviour as
     % expandUp.  Yields the identical fzero root as the former [1e-9, hi]
-    % bracket in fewer iterations (TASK-033).
+    % bracket in fewer iterations.
     seed = min(max(seed, 1e-9), rhoMax);
     fs = f(seed);
     if fs < 0

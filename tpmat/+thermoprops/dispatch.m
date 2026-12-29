@@ -28,16 +28,16 @@ function value = dispatch(outputKey, inputKey1, inputValue1_SI, ...
 %   When a new fluid is added, no changes to this function are required — only a
 %   new registry entry with a populated modelFunction handle.
 %
-%   Memoization (TASK-034)
-%   ----------------------
+%   Memoization
+%   -----------
 %   Unless PropsConfig("setCache", false) has been called, identical
 %   SI-boundary queries are served from a fixed-capacity LRU cache
 %   (thermoprops.cache) instead of being recomputed — useful for iterative
 %   scripts that re-evaluate the same state point.  Caching defaults to on
-%   (since 2026-06-30; TASK-034 originally shipped it default-off); a disabled
+%   (since 2026-06-30; it originally shipped default-off); a disabled
 %   cache only costs one (session-cached) getConfig read per call.  The
 %   session cache flag is read here rather than in FluidProps so that
-%   FluidProps stays free of any PropsConfig dependency (TASK-036); a
+%   FluidProps stays free of any PropsConfig dependency; a
 %   ConfigReadFailure simply disables the cache for this call rather than
 %   breaking the query.
 %
@@ -68,7 +68,7 @@ function value = dispatch(outputKey, inputKey1, inputValue1_SI, ...
     registry = thermoprops.fluidRegistry();
 
     % Locate the fluid registry entry (case-insensitive alias match).  aliasesUpper
-    % is precomputed once at registry-build time (TASK-044 O4), so this is a
+    % is precomputed once at registry-build time, so this is a
     % direct string comparison rather than a per-call upper() of each alias list.
     entry = [];
     normalizedFluid = upper(fluidName);
@@ -94,7 +94,7 @@ function value = dispatch(outputKey, inputKey1, inputValue1_SI, ...
             "been implemented yet.\n" + ...
             "  Model identifier : %s\n" + ...
             "  Reference backend: %s\n" + ...
-            "  This query will become available after TASK-004 is completed and reviewed.", ...
+            "  See thermoprops.fluidRegistry() for the full registry.", ...
             entry.canonicalName, entry.referenceBasis, ...
             entry.modelIdentifier, entry.referenceBackend);
     end

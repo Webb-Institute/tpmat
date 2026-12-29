@@ -156,7 +156,7 @@ function data = r143aData()
     % Compressed-liquid molar density to 150 MPa peaks under the cap: the cold
     % dense liquid at 161.34 K / 150 MPa is ~17431 mol/m^3 (measured against
     % CoolProp; rhoc ~ 5128 mol/m^3).
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.

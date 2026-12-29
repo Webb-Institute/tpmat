@@ -22,7 +22,7 @@ function sat = saturationT(data, T)
 %   (thermoprops.helmholtz.satAncillaries).  The saturation pressure is then
 %   psat = rho_r*dL*R*T*(1 + dL*ar_d(dL)) (equal to the vapor-side value).
 %
-%   This is the generic saturation solve added in TASK-012; it enables
+%   This is the generic saturation solve; it enables
 %   (P,Q)/(T,Q), quality output, and two-phase inversion handoff for every
 %   pure framework fluid without per-fluid saturation code.
 %

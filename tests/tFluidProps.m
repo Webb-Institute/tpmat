@@ -1,8 +1,8 @@
 classdef tFluidProps < matlab.unittest.TestCase
 % tFluidProps  Unit tests for the FluidProps public entry point (dispatch + keys).
 %
-%   FluidProps is the primary property-query entry point (TASK-035; formerly
-%   PropsSI).  Water is implemented (TASK-004, IF97), so registered-fluid queries
+%   FluidProps is the primary property-query entry point (formerly
+%   PropsSI).  Water is implemented (IF97), so registered-fluid queries
 %   return real property values.  These tests exercise the dispatch layer:
 %   fluid-name and key normalisation, alias equivalence, input validation, and
 %   error identifiers.  Numerical correctness of the Water model is covered by
@@ -205,7 +205,7 @@ classdef tFluidProps < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % Per-call unit-system 7th argument (TASK-036)
+        % Per-call unit-system 7th argument
         % =====================================================================
 
         function testSeventhArgUSCSReturnsUSCS(tc)
@@ -242,7 +242,7 @@ classdef tFluidProps < matlab.unittest.TestCase
         end
 
         function testLegacyUSCSValueRejected(tc)
-            % TASK-045: the unit-system value was shortened "USCS" -> "US".
+            % The unit-system value was shortened "USCS" -> "US".
             % The old "USCS" spelling is a clean break at the call boundary and
             % must now raise InvalidUnitSystem like any other unknown value.
             tc.verifyError( ...

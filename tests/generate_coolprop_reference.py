@@ -32,22 +32,22 @@ import CoolProp.CoolProp as CP
 # Shared constants
 # ---------------------------------------------------------------------------
 
-GENERATOR_VERSION = "2.15.0"    # 2.0.0: multi-fluid refactor (TASK-009); adds Air
+GENERATOR_VERSION = "2.15.0"    # 2.0.0: multi-fluid refactor; adds Air
                                 # 2.1.0: near-maxcondentherm fixture coverage (audit)
-                                # 2.2.0: adds Nitrogen (TASK-012, full-dome fluid)
-                                # 2.3.0: adds CarbonDioxide (TASK-013); all state
+                                # 2.2.0: adds Nitrogen (full-dome fluid)
+                                # 2.3.0: adds CarbonDioxide; all state
                                 #        points outside the near-critical band
-                                # 2.4.0: adds Ammonia (TASK-014, GaoB term family)
-                                # 2.5.0: adds Propane (TASK-015, power+Gaussian)
-                                # 2.6.0: adds Isobutane (TASK-016, power+Gaussian)
-                                # 2.7.0: adds R134a (TASK-017, power-only)
-                                # 2.8.0: adds R32 (TASK-018, power-only)
-                                # 2.9.0: adds R1234yf (TASK-019, power+Gaussian)
-                                # 2.10.0: adds R22 (TASK-024, power-only)
-                                # 2.11.0: adds R12 (TASK-025, power-only)
-                                # 2.12.0: adds R143a (TASK-026, power-only)
-                                # 2.13.0: adds R152a (TASK-027, power-only, CP0PolyT alpha0)
-                                # 2.14.0: adds R1234ze(E) (TASK-028, power+Gaussian)
+                                # 2.4.0: adds Ammonia (GaoB term family)
+                                # 2.5.0: adds Propane (power+Gaussian)
+                                # 2.6.0: adds Isobutane (power+Gaussian)
+                                # 2.7.0: adds R134a (power-only)
+                                # 2.8.0: adds R32 (power-only)
+                                # 2.9.0: adds R1234yf (power+Gaussian)
+                                # 2.10.0: adds R22 (power-only)
+                                # 2.11.0: adds R12 (power-only)
+                                # 2.12.0: adds R143a (power-only)
+                                # 2.13.0: adds R152a (power-only, CP0PolyT alpha0)
+                                # 2.14.0: adds R1234ze(E) (power+Gaussian)
 FIXTURE_SCHEMA_VERSION = 1
 
 # Tolerance policy per docs/API_AND_UNITS.md §7a: <=1% relative.
@@ -83,7 +83,7 @@ _R3V = "region3_near_sat_vapor"  # Region-3 vapor root just below psat (sub-crit
 _SINGLE_OUT  = ["D", "H", "S", "U", "C"]
 # Near-critical single-phase: cp diverges approaching the critical point, so a
 # 1% relative tolerance on cp is fragile there (cp deviation ~0.8-1.0% in this
-# band).  Per TASK-007 decision #4, cp is omitted from the near-critical group;
+# band).  Cp is omitted from the near-critical group;
 # D/H/S/U remain pinned at 1%.
 _NC_OUT = ["D", "H", "S", "U"]
 _TWOPHASE_OUT = ["T", "D", "H", "S", "U"]       # (P,Q) inputs: P,Q given
@@ -158,7 +158,7 @@ WATER_SPEC = {
         ("supercrit_800K_30MPa", "T", 800.0, "P", 30.0e6, _SC, _SINGLE_OUT),
 
         # --- High-pressure saturation, still Region 1/2 (Tsat(10 MPa)=584 K) ---
-        # TASK-006 modification: full saturation-line coverage.
+        # Full saturation-line coverage.
         ("sat_liquid_10MPa",     "P", 10.0e6, "Q", 0.0, _SL, _TWOPHASE_OUT),
         ("sat_vapor_10MPa",      "P", 10.0e6, "Q", 1.0, _SV, _TWOPHASE_OUT),
         ("twophase_Q40_10MPa",   "P", 10.0e6, "Q", 0.4, _TP, _TWOPHASE_OUT),
@@ -174,10 +174,10 @@ WATER_SPEC = {
         ("sat_liquid_645K",      "T", 645.0, "Q", 0.0, _SL, _TWOPHASE_OUT_TQ),
         ("sat_vapor_645K",       "T", 645.0, "Q", 1.0, _SV, _TWOPHASE_OUT_TQ),
 
-        # === TASK-007: stiff-corner coverage ================================
+        # === Stiff-corner coverage ========================================
         #
         # Near-critical single phase (Tc=647.096 K, Pc=22.064 MPa).  cp omitted
-        # from this group (diverges near the critical point — TASK-007 dec. #4);
+        # from this group (diverges near the critical point);
         # D/H/S/U pinned at 1%.
         ("nearcrit_647.0K_22.0MPa",   "T", 647.0, "P", 22.0e6,   _NC, _NC_OUT),
         ("nearcrit_647.2K_22.1MPa",   "T", 647.2, "P", 22.1e6,   _NC, _NC_OUT),
@@ -200,7 +200,7 @@ WATER_SPEC = {
         # Near-saturation Region 3, vapor side.  pB23(640 K)=18.6 MPa < 20 MPa
         # (Region 3) and psat(640 K)=20.27 MPa > 20 MPa (vapor side), so the (T,P)
         # state is the LOW-density (vapor) root of the sub-critical van der Waals
-        # loop.  This is the regression guard for the TASK-007 Region-3 root-choice
+        # loop.  This is the regression guard for the Region-3 root-choice
         # fix (the prior solver returned the liquid root ~466 kg/m^3 here).
         ("r3_vapor_640K_20MPa",  "T", 640.0, "P", 20.0e6, _R3V, _SINGLE_OUT),
 
@@ -213,7 +213,7 @@ WATER_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Air (Lemmon 2000, pseudo-pure) fluid spec — TASK-009
+# Air (Lemmon 2000, pseudo-pure) fluid spec
 # ---------------------------------------------------------------------------
 
 _GAS = "gas"
@@ -228,8 +228,8 @@ _CRN = "envelope_corner"        # full-publication-range corners
 AIR_SPEC = {
     "backend": "HEOS::Air",
     "outputFile": "air_lemmon2000_reference.json",
-    # NBP reference state — CoolProp "HEOS::Air" default datum (owner
-    # decision 3: native output and fixtures agree with no offset).  Note:
+    # NBP reference state — CoolProp "HEOS::Air" default datum
+    # (native output and fixtures agree with no offset).  Note:
     # this differs from the Lemmon-2000 "Fixed Points for Air" h0/s0 values;
     # the native model applies a recorded datum shift (see
     # tpmat/+thermoprops/+fluids/airData.m).
@@ -295,7 +295,7 @@ AIR_SPEC = {
         # T < Tj the isotherm p(rho) is non-monotonic (van der Waals loop) and
         # densityTP must choose the correct (liquid vs. vapor) root with the
         # ancillary bubble/dew guidance — the same lesson that caused the
-        # Water Region-3 root defect (TASK-007).  These points pin the root-
+        # Water Region-3 root defect.  These points pin the root-
         # selection logic for Air on both sides of the two-phase wedge and just
         # above the maxcondentherm where the isotherm becomes monotonic.
         #
@@ -311,7 +311,7 @@ AIR_SPEC = {
         # Just above the maxcondentherm — monotonic isotherm, single-root solve:
         ("above_mct_133K_4MPa",        "T",  133.0, "P",  4.0e6,  _SCR, _SINGLE_OUT),
 
-        # --- Full-publication-range corners (owner decision 6) ------------
+        # --- Full-publication-range corners ------------
         ("corner_2000K_100MPa",  "T", 2000.0, "P", 100.0e6,  _CRN, _SINGLE_OUT),
         ("corner_300K_1000MPa",  "T",  300.0, "P", 1000.0e6, _CRN, _SINGLE_OUT),
         ("corner_2000K_2000MPa", "T", 2000.0, "P", 2000.0e6, _CRN, _SINGLE_OUT),
@@ -319,7 +319,7 @@ AIR_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Nitrogen (Span et al. 2000, pure fluid) fluid spec — TASK-012
+# Nitrogen (Span et al. 2000, pure fluid) fluid spec
 # ---------------------------------------------------------------------------
 
 _N2_GAS = "gas"
@@ -414,7 +414,7 @@ NITROGEN_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Carbon dioxide (Span & Wagner 1996, pure fluid) fluid spec — TASK-013
+# Carbon dioxide (Span & Wagner 1996, pure fluid) fluid spec
 #
 # NOTE: the native model omits the three nonanalytic critical-region terms of
 # the Span-Wagner EOS, so a conservative near-critical exclusion band
@@ -512,9 +512,9 @@ CO2_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Ammonia (Gao et al. 2020, pure fluid) fluid spec — TASK-014
+# Ammonia (Gao et al. 2020, pure fluid) fluid spec
 #
-# First fluid to exercise the GaoB residual term family (TASK-020).  The Gao
+# First fluid to exercise the GaoB residual term family.  The Gao
 # EOS is complete in the engine (power+exp, Gaussian, AND GaoB are all
 # evaluated), so — unlike CO2 — there is NO omitted term family and NO
 # near-critical exclusion band.  Coolprop declares no melting line for ammonia.
@@ -611,7 +611,7 @@ AMMONIA_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Propane (Lemmon, McLinden & Wagner 2009, pure fluid) fluid spec — TASK-015
+# Propane (Lemmon, McLinden & Wagner 2009, pure fluid) fluid spec
 #
 # Residual = power/exponential + Gaussian only (no GaoB, no nonanalytic
 # critical-region terms), so the EOS is COMPLETE in the engine: no omitted term
@@ -707,7 +707,7 @@ PROPANE_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# Isobutane (Bucker & Wagner 2006, pure fluid) fluid spec — TASK-016
+# Isobutane (Bucker & Wagner 2006, pure fluid) fluid spec
 #
 # Residual = power/exponential (23 terms) + Gaussian (2 terms) only (no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -807,7 +807,7 @@ ISOBUTANE_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R134a (Tillner-Roth & Baehr 1994, pure fluid) fluid spec — TASK-017
+# R134a (Tillner-Roth & Baehr 1994, pure fluid) fluid spec
 #
 # Residual = power/exponential (21 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -904,7 +904,7 @@ R134A_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R32 (Tillner-Roth & Yokozeki 1997, pure fluid) fluid spec — TASK-018
+# R32 (Tillner-Roth & Yokozeki 1997, pure fluid) fluid spec
 #
 # Residual = power/exponential (19 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -1002,7 +1002,7 @@ R32_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R1234yf (Richter, McLinden & Lemmon 2011, pure fluid) fluid spec — TASK-019
+# R1234yf (Richter, McLinden & Lemmon 2011, pure fluid) fluid spec
 #
 # Residual = power/exponential (10 terms) + Gaussian (5 terms); no GaoB, no
 # nonanalytic critical-region terms.  Both families are supported by the engine,
@@ -1100,7 +1100,7 @@ R1234YF_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R22 (Kamei, Beyerlein & Jacobsen 1995, pure fluid) fluid spec — TASK-024
+# R22 (Kamei, Beyerlein & Jacobsen 1995, pure fluid) fluid spec
 #
 # Residual = power/exponential (35 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -1198,7 +1198,7 @@ R22_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R12 (Marx, Pruss & Wagner 1992, pure fluid) fluid spec — TASK-025
+# R12 (Marx, Pruss & Wagner 1992, pure fluid) fluid spec
 #
 # Residual = power/exponential (22 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -1296,7 +1296,7 @@ R12_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R143a (Lemmon & Jacobsen 2000, pure fluid) fluid spec — TASK-026
+# R143a (Lemmon & Jacobsen 2000, pure fluid) fluid spec
 #
 # Residual = power/exponential (17 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -1394,7 +1394,7 @@ R143A_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R152a (Outcalt & McLinden 1996, pure fluid) fluid spec — TASK-027
+# R152a (Outcalt & McLinden 1996, pure fluid) fluid spec
 #
 # Residual = power/exponential (40 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no
@@ -1492,7 +1492,7 @@ R152A_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R1234ze(E) (Thol & Lemmon 2016, pure fluid) fluid spec — TASK-028
+# R1234ze(E) (Thol & Lemmon 2016, pure fluid) fluid spec
 #
 # Residual = power/exponential (10 terms) + Gaussian (6 terms), both supported by
 # the engine, so the EOS is COMPLETE: no omitted term family and NO near-critical
@@ -1589,7 +1589,7 @@ R1234ZE_SPEC = {
 }
 
 # ---------------------------------------------------------------------------
-# R23 (Penoncello et al. 2003, pure fluid) fluid spec — TASK-037
+# R23 (Penoncello et al. 2003, pure fluid) fluid spec
 #
 # Residual = power/exponential (17 terms) only (no Gaussian, no GaoB, no
 # nonanalytic critical-region terms), so the EOS is COMPLETE in the engine: no

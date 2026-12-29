@@ -1,5 +1,5 @@
 classdef tFluidContract < matlab.unittest.TestCase
-% tFluidContract  Registry-driven cross-fluid contract harness (TASK-022).
+% tFluidContract  Registry-driven cross-fluid contract harness.
 %
 %   One parametrized behavioural battery run over EVERY registered fluid with a
 %   non-empty modelFunction (thermoprops.fluidRegistry), so contract

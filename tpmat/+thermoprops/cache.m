@@ -17,8 +17,8 @@ function varargout = cache(action, key, value)
 %   n = thermoprops.cache("count")
 %       Number of stored entries (inspection / testing).
 %
-%   Design (TASK-034)
-%   -----------------
+%   Design
+%   ------
 %   Default on (since 2026-06-30): thermoprops.dispatch calls "get"/"put"
 %   unless PropsConfig("setCache", false) has been set, so a disabled cache
 %   adds no work here.  Storage is a persistent pair of parallel arrays — string keys and

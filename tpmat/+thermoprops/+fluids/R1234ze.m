@@ -55,8 +55,8 @@ function value = R1234ze(outputKey, inputKey1, inputValue1, inputKey2, inputValu
 %     immediate near-critical region (merged density roots) ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-028 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies R1234ze(E)'s
