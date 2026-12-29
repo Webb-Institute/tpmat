@@ -1,5 +1,5 @@
 classdef tWaterSaturation < matlab.unittest.TestCase
-% tWaterSaturation  Full saturation-line coverage for Water/IF97 (TASK-006 mod).
+% tWaterSaturation  Full saturation-line coverage for Water/IF97.
 %
 %   Verifies the extended saturation support:
 %     - (T,Q) input pair (in addition to (P,Q));

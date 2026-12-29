@@ -4,7 +4,7 @@ function registry = fluidRegistry(varargin)
 %   registry = thermoprops.fluidRegistry()
 %       Returns a struct array with one entry per registered fluid.  The
 %       registry is built once per MATLAB session and cached in a persistent
-%       variable (TASK-044 O1), mirroring the thermoprops.getConfig pattern;
+%       variable, mirroring the thermoprops.getConfig pattern;
 %       subsequent calls return the cached struct array unchanged.
 %
 %   thermoprops.fluidRegistry("clearCache")
@@ -17,7 +17,7 @@ function registry = fluidRegistry(varargin)
 %   aliases           string array   User-facing names accepted at the public boundary.
 %                                    Case-insensitive matching is applied by dispatch.
 %   aliasesUpper      string array   upper(aliases), precomputed once at registry
-%                                    build time (TASK-044 O4) so thermoprops.dispatch
+%                                    build time so thermoprops.dispatch
 %                                    matches a normalized fluid name directly instead
 %                                    of re-calling upper() on every dispatch call.
 %   canonicalName     string         Canonical internal fluid identifier.
@@ -29,7 +29,7 @@ function registry = fluidRegistry(varargin)
 %                                    Optional fast single-phase forward evaluator
 %                                    @(T_K,P_Pa) -> full SI property struct
 %                                    (fields T,P,D,H,S,U,C, plus Q=NaN), used by
-%                                    FluidState (TASK-031/032) to resolve all
+%                                    FluidState to resolve all
 %                                    properties at a (T,P) state from ONE density
 %                                    solve.  Set for the framework fluids (it wraps
 %                                    thermoprops.fluids.singlePhaseForward); [] for
@@ -38,9 +38,10 @@ function registry = fluidRegistry(varargin)
 %   referenceBackend  string         CoolProp backend string used for fixture generation.
 %   referenceBasis    string         Human-readable model/standard label.
 %   supportedInputPairs  cell        Cell array of {key1,key2} string pairs that the
-%                                    model accepts; {} until TASK-004.
+%                                    model accepts; {} if no model is implemented.
 %   validityRanges    struct         Struct with fields T_K_min, T_K_max, P_Pa_min,
-%                                    P_Pa_max; empty struct until TASK-004.
+%                                    P_Pa_max; empty struct if no model
+%                                    is implemented.
 %   referenceState    struct         Per-fluid reference-state declaration per
 %                                    docs/API_AND_UNITS.md §6a.  Fields:
 %                                      convention     – short label
@@ -96,10 +97,10 @@ function registry = fluidRegistry(varargin)
     %   (P,Q),(T,Q): saturation line and two-phase mixture over the FULL
     %     saturation line, triple point to critical point (Region 4 + R1/R2
     %     endpoints below 623.15 K, Region 3 phase equilibrium above).
-    %   1-D inversions (TASK-006): one anchor (T or P) + one constraint
+    %   1-D inversions: one anchor (T or P) + one constraint
     %     {D,H,S,U}; any supported output is returned, with automatic two-phase
-    %     handoff.  (H,P)->Q (TASK-005) is the quality special case of (P,H).
-    %   2-unknown inversions (TASK-006 mod): both inputs in {D,H,S,U}.
+    %     handoff.  (H,P)->Q is the quality special case of (P,H).
+    %   2-unknown inversions: both inputs in {D,H,S,U}.
     %     (H,U) is accepted but degenerate (near-collinear) -> not unique.
     entry.supportedInputPairs = { ["T","P"], ["P","Q"], ["T","Q"], ...
         ["P","H"], ["P","S"], ["P","U"], ["P","D"], ...
@@ -135,7 +136,7 @@ function registry = fluidRegistry(varargin)
     registry = entry;
 
     % -------------------------------------------------------------------------
-    % Air – Lemmon 2000 pseudo-pure Helmholtz EOS (TASK-009)
+    % Air – Lemmon 2000 pseudo-pure Helmholtz EOS
     % -------------------------------------------------------------------------
     air.aliases          = ["Air", "R729"];
     air.canonicalName    = "Air";
@@ -150,7 +151,7 @@ function registry = fluidRegistry(varargin)
     % and dew curves, temperature glide): vapor quality is not defined, so
     % (P,Q)/(T,Q) and Q output are unsupported.
     %   (T,P): forward evaluation (gas, liquid, supercritical).
-    %   Anchored 1-D inversions (TASK-011, fluid-agnostic layer): one anchor
+    %   Anchored 1-D inversions (fluid-agnostic layer): one anchor
     %     (T or P) + one constraint {D,H,S,U}; single-phase only — constraints
     %     resolving inside the bubble/dew wedge raise OutOfRange.
     %   Two-unknown inversions: both inputs in {D,H,S,U}.  (H,U) is accepted
@@ -170,8 +171,8 @@ function registry = fluidRegistry(varargin)
     air.validityRanges = avr;
 
     % Reference state per docs/API_AND_UNITS.md §6a.  NBP convention — the
-    % CoolProp "HEOS::Air" DEFAULT datum (owner decision 3 requires native
-    % output and fixtures to agree with no offset): h = 0 and s = 0 for the
+    % CoolProp "HEOS::Air" DEFAULT datum (native output and fixtures
+    % agree with no offset): h = 0 and s = 0 for the
     % saturated liquid at the normal boiling point (101.325 kPa,
     % Tnbp = 78.903 K per the Lemmon 2000 "Fixed Points for Air" table).
     % NOTE: this differs from the publication's tabulated h0/s0 fixed-point
@@ -194,7 +195,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = air;
 
     % -------------------------------------------------------------------------
-    % Nitrogen – Span et al. 2000 pure-fluid Helmholtz EOS (TASK-012)
+    % Nitrogen – Span et al. 2000 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     n2.aliases          = ["Nitrogen", "N2", "R728"];
     n2.canonicalName    = "Nitrogen";
@@ -260,7 +261,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = n2;
 
     % -------------------------------------------------------------------------
-    % Carbon dioxide – Span & Wagner 1996 pure-fluid Helmholtz EOS (TASK-013)
+    % Carbon dioxide – Span & Wagner 1996 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     co2.aliases          = ["CarbonDioxide", "CO2", "R744"];
     co2.canonicalName    = "CarbonDioxide";
@@ -318,7 +319,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = co2;
 
     % -------------------------------------------------------------------------
-    % Ammonia – Gao et al. 2020 pure-fluid Helmholtz EOS (TASK-014)
+    % Ammonia – Gao et al. 2020 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     nh3.aliases          = ["Ammonia", "NH3", "R717"];
     nh3.canonicalName    = "Ammonia";
@@ -328,7 +329,7 @@ function registry = fluidRegistry(varargin)
     nh3.referenceBackend = "HEOS::Ammonia";
     nh3.referenceBasis   = "Gao, Wu, Bell, Harvey & Lemmon (2020), J. Phys. " + ...
         "Chem. Ref. Data (BibTeX Gao-JPCRD-2020; pure-fluid Helmholtz EOS, " + ...
-        "first user of the GaoB residual term family — TASK-020)";
+        "first user of the GaoB residual term family)";
 
     % Full-dome framework fluid: true saturation line, vapor quality and
     % two-phase mixtures supported.  Same pair set as Nitrogen/CO2.  The Gao
@@ -381,7 +382,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = nh3;
 
     % -------------------------------------------------------------------------
-    % Propane – Lemmon, McLinden & Wagner 2009 pure-fluid Helmholtz EOS (TASK-015)
+    % Propane – Lemmon, McLinden & Wagner 2009 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     c3.aliases          = ["Propane", "R290", "C3H8"];
     c3.canonicalName    = "Propane";
@@ -438,7 +439,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = c3;
 
     % -------------------------------------------------------------------------
-    % Isobutane – Bucker & Wagner 2006 pure-fluid Helmholtz EOS (TASK-016)
+    % Isobutane – Bucker & Wagner 2006 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     ib.aliases          = ["Isobutane", "R600a", "IsoButane"];
     ib.canonicalName    = "Isobutane";
@@ -499,7 +500,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = ib;
 
     % -------------------------------------------------------------------------
-    % R134a – Tillner-Roth & Baehr 1994 pure-fluid Helmholtz EOS (TASK-017)
+    % R134a – Tillner-Roth & Baehr 1994 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r134a.aliases          = ["R134a", "HFC134a"];
     r134a.canonicalName    = "R134a";
@@ -563,7 +564,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r134a;
 
     % -------------------------------------------------------------------------
-    % R32 – Tillner-Roth & Yokozeki 1997 pure-fluid Helmholtz EOS (TASK-018)
+    % R32 – Tillner-Roth & Yokozeki 1997 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r32.aliases          = ["R32", "HFC32"];
     r32.canonicalName    = "R32";
@@ -626,7 +627,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r32;
 
     % -------------------------------------------------------------------------
-    % R1234yf – Richter, McLinden & Lemmon 2011 pure-fluid Helmholtz EOS (TASK-019)
+    % R1234yf – Richter, McLinden & Lemmon 2011 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r1234yf.aliases          = ["R1234yf", "HFO1234yf"];
     r1234yf.canonicalName    = "R1234yf";
@@ -690,7 +691,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r1234yf;
 
     % -------------------------------------------------------------------------
-    % R22 – Kamei, Beyerlein & Jacobsen 1995 pure-fluid Helmholtz EOS (TASK-024)
+    % R22 – Kamei, Beyerlein & Jacobsen 1995 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r22.aliases          = ["R22", "HCFC22"];
     r22.canonicalName    = "R22";
@@ -753,7 +754,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r22;
 
     % -------------------------------------------------------------------------
-    % R12 – Marx, Pruss & Wagner 1992 pure-fluid Helmholtz EOS (TASK-025)
+    % R12 – Marx, Pruss & Wagner 1992 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r12.aliases          = ["R12", "CFC12"];
     r12.canonicalName    = "R12";
@@ -816,7 +817,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r12;
 
     % -------------------------------------------------------------------------
-    % R143a – Lemmon & Jacobsen 2000 pure-fluid Helmholtz EOS (TASK-026)
+    % R143a – Lemmon & Jacobsen 2000 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r143a.aliases          = ["R143a", "HFC143a"];
     r143a.canonicalName    = "R143a";
@@ -879,7 +880,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r143a;
 
     % -------------------------------------------------------------------------
-    % R152a – Outcalt & McLinden 1996 pure-fluid Helmholtz EOS (TASK-027)
+    % R152a – Outcalt & McLinden 1996 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r152a.aliases          = ["R152a", "HFC152a"];
     r152a.canonicalName    = "R152a";
@@ -942,7 +943,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r152a;
 
     % -------------------------------------------------------------------------
-    % R1234ze(E) – Thol & Lemmon 2016 pure-fluid Helmholtz EOS (TASK-028)
+    % R1234ze(E) – Thol & Lemmon 2016 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r1234ze.aliases          = ["R1234ze(E)", "R1234zeE", "HFO1234ze(E)"];
     r1234ze.canonicalName    = "R1234ze(E)";
@@ -1005,7 +1006,7 @@ function registry = fluidRegistry(varargin)
     registry(end+1) = r1234ze;
 
     % -------------------------------------------------------------------------
-    % R23 – Penoncello et al. 2003 pure-fluid Helmholtz EOS (TASK-037)
+    % R23 – Penoncello et al. 2003 pure-fluid Helmholtz EOS
     % -------------------------------------------------------------------------
     r23.aliases          = ["R23", "HFC23"];
     r23.canonicalName    = "R23";
@@ -1038,7 +1039,7 @@ function registry = fluidRegistry(varargin)
     % CoolProp 7.2.0 for R23, so no solid-region guard is applied.  The upper
     % pressure limit (120 MPa) and temperature cap (475 K) are the
     % CoolProp/formulation limits.  The low triple-point temperature (118.02 K)
-    % is handled by the TASK-024 saturation-convergence robustness fix in the
+    % is handled by the saturation-convergence robustness fix in the
     % shared engine.
     r23vr.T_K_min  = 118.02;     % triple-point temperature
     r23vr.T_K_max  = 475.0;
@@ -1075,7 +1076,7 @@ function registry = fluidRegistry(varargin)
     % the model is implemented.
     % -------------------------------------------------------------------------
 
-    % Precompute each entry's upper-cased alias list once (TASK-044 O4) so
+    % Precompute each entry's upper-cased alias list once so
     % thermoprops.dispatch can match a normalized fluid name directly instead
     % of re-calling upper() on the alias array every dispatch call.
     for i = 1:numel(registry)

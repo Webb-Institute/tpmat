@@ -1,5 +1,5 @@
 classdef tWaterPhase2 < matlab.unittest.TestCase
-% tWaterPhase2  Two-unknown input-pair inversion for Water/IF97 (TASK-006 mod).
+% tWaterPhase2  Two-unknown input-pair inversion for Water/IF97.
 %
 %   Phase-2 pairs draw both inputs from {D,H,S,U} with neither T nor P given:
 %     (H,S) (D,H) (D,S) (D,U) (H,U) (S,U).

@@ -53,8 +53,8 @@ function value = R134a(outputKey, inputKey1, inputValue1, inputKey2, inputValue2
 %     thermoprops.fluids.r134aData and docs/API_AND_UNITS.md §4m).  Outside ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-017 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies R134a's data

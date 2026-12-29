@@ -1,5 +1,5 @@
 classdef tConversions < matlab.unittest.TestCase
-% tConversions  Unit tests for the SI/USCS conversion layer (TASK-002).
+% tConversions  Unit tests for the SI/USCS conversion layer.
 %
 %   Tests cover:
 %     - Round-trip SI → USCS → SI for all eight canonical keys.

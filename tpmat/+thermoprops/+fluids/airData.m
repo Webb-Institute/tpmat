@@ -44,7 +44,7 @@ function data = airData()
 
     % --- Constants (List of Symbols; Fixed Points for Air) -----------------
     data.R_JmolK = 8.314510;          % universal gas constant used by the paper
-    % Molar mass: owner directive 2026-06-11 (TASK-009 review) — use the
+    % Molar mass: owner directive 2026-06-11 — use the
     % CoolProp 7.2.0 "HEOS::Air" value so mass-basis output aligns with the
     % validation backend (removes the uniform 2.4e-4 fixture deviation).
     % The publication's own value, 28.9586 g/mol, is recorded below for
@@ -121,12 +121,12 @@ function data = airData()
     anc.dewD_N    = [-2.0466, -4.7520, -13.259, -47.652];
     data.ancillary = anc;
 
-    % --- Reference-state datum shift (TASK-009 owner decision 3) ------------
+    % --- Reference-state datum shift ------------
     % CoolProp "HEOS::Air" default datum is the normal-boiling-point (NBP)
     % convention: h = 0 and s = 0 for the SATURATED LIQUID at p = 101.325 kPa
     % (Tnbp = 78.903 K, Lemmon 2000 "Fixed Points for Air") — NOT the paper's
-    % tabulated h0/s0 fixed-point values.  Decision 3 requires native output
-    % and fixtures to agree with no offset, so the published ideal-gas datum
+    % tabulated h0/s0 fixed-point values.  Native output and
+    % fixtures must agree with no offset, so the published ideal-gas datum
     % is shifted to the NBP convention here.  The constants below are the
     % negated native molar h and s of the NBP saturated-liquid state,
     % computed from THIS transcription (liquid density root at T = 78.903 K,
@@ -157,7 +157,7 @@ function data = airData()
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % The paper's Hugoniot discussion (Fig. 7) reaches ~75 mol/dm^3 at 30 GPa;
     % within the 2000 MPa envelope densities stay well below this cap.
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTP brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTP brackets
     % rho(T,P) above the maxcondentherm by two-sided geometric expansion around
     % the ideal-gas seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket --
     % same root, fewer fzero iterations.  Dense profiling point 200 K / 50 MPa:

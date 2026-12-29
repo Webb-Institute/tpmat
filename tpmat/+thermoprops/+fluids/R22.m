@@ -56,8 +56,8 @@ function value = R22(outputKey, inputKey1, inputValue1, inputKey2, inputValue2)
 %     immediate near-critical region (merged density roots) ->
 %     ThermoPropsMAT:OutOfRange.
 %
-%   Implementation note (TASK-024 / TASK-021)
-%   -----------------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies R22's data

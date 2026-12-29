@@ -9,7 +9,7 @@ function writeConfig(config)
 %         unitSystem  – "SI" or "US"
 %       and may carry an optional field:
 %         cacheEnabled – logical memoization flag (true when absent; default
-%                        switched on 2026-06-30; TASK-034 introduced it off)
+%                        switched on 2026-06-30; it was introduced off)
 %
 %       Config file location:
 %         fullfile(prefdir, "ThermoPropsMAT", "config.json")
@@ -38,7 +38,7 @@ function writeConfig(config)
     end
 
     % Build the JSON payload.  Preserve the optional cacheEnabled flag so that
-    % setUnitSystem and setCache do not clobber each other (TASK-034).
+    % setUnitSystem and setCache do not clobber each other.
     cacheEnabled = true;
     if isfield(config, "cacheEnabled")
         cacheEnabled = logical(config.cacheEnabled);

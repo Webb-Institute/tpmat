@@ -1,5 +1,5 @@
 classdef tR12 < matlab.unittest.TestCase
-% tR12  Validation tests for the native R12 model (TASK-025).
+% tR12  Validation tests for the native R12 model.
 %
 %   Validates thermoprops.fluids.R12 (Marx, Pruss & Wagner 1992 pure-fluid
 %   Helmholtz EOS, evaluated through the data-driven thermoprops.helmholtz engine

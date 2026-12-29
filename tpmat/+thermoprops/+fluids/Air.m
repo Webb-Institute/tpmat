@@ -15,7 +15,7 @@ function value = Air(outputKey, inputKey1, inputValue1, inputKey2, inputValue2)
 %     (P, X), (T, X)          anchored 1-D inversion, X in {D,H,S,U}
 %     (X1, X2)                two-unknown inversion, both in {D,H,S,U}
 %   Inversion pairs are solved by the fluid-agnostic layer
-%   thermoprops.inversion.solvePair (TASK-011) over this model's verified
+%   thermoprops.inversion.solvePair over this model's verified
 %   forward (T,P) evaluator; the bubble/dew ancillaries split the search into
 %   liquid/vapor branches.  (H,U) is accepted but near-collinear (degenerate);
 %   prefer a pair that includes D or S.
@@ -89,7 +89,7 @@ function value = Air(outputKey, inputKey1, inputValue1, inputKey2, inputValue2)
 
     elseif (any(keys == "T") || any(keys == "P")) && any(ismember(keys, consts)) ...
             || (all(ismember(keys, consts)) && keys(1) ~= keys(2))
-        % Anchored 1-D and two-unknown pairs: fluid-agnostic layer (TASK-011).
+        % Anchored 1-D and two-unknown pairs: fluid-agnostic layer.
         spec  = inversionSpec(data);
         value = thermoprops.inversion.solvePair(spec, out, ...
                     k1, inputValue1, k2, inputValue2);

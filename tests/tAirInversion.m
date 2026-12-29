@@ -1,5 +1,5 @@
 classdef tAirInversion < matlab.unittest.TestCase
-% tAirInversion  Validate the fluid-agnostic inversion layer with Air (TASK-011).
+% tAirInversion  Validate the fluid-agnostic inversion layer with Air.
 %
 %   Exercises thermoprops.inversion.solvePair through the public PropsSI
 %   boundary for the Air model (Lemmon 2000, single-phase only):
@@ -292,7 +292,7 @@ classdef tAirInversion < matlab.unittest.TestCase
         function testUSCSInversion(tc)
             % (P,H)->T in USCS mode for gas_300K_1MPa. Tests the full
             % USCS->SI->inversion->SI->USCS chain via FluidProps with the per-call
-            % "US" 7th argument (TASK-036; the PropsSI alias is SI-only).
+            % "US" 7th argument (the PropsSI alias is SI-only).
             % Pattern: tWaterUSCS.m.
             orig = thermoprops.getConfig();
             PropsConfig("setUnitSystem", "US");

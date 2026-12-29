@@ -37,7 +37,7 @@ function value = Nitrogen(outputKey, inputKey1, inputValue1, inputKey2, inputVal
 %   63.151 to 1000 K and Pressures to 2200 MPa", J. Phys. Chem. Ref. Data
 %   29(6), 1361-1433.  Coefficients transcribed from the CoolProp 7.2.0
 %   "HEOS::Nitrogen" data (the pinned validation backend); see
-%   thermoprops.fluids.nitrogenData for provenance and the owner-review note.
+%   thermoprops.fluids.nitrogenData for provenance.
 %   Reference state: CoolProp "HEOS::Nitrogen" default datum (encoded in the
 %   ideal-gas lead constants; native output and fixtures agree with no offset).
 %
@@ -53,8 +53,8 @@ function value = Nitrogen(outputKey, inputKey1, inputValue1, inputKey2, inputVal
 %                                            state matches the inversion inputs
 %     ThermoPropsMAT:NoImplementedModel    – cp (C) requested on the dome
 %
-%   Implementation note (TASK-021)
-%   ------------------------------
+%   Implementation note
+%   -------------------
 %   The full-dome dispatch, saturation/two-phase, inversion, guard, and output
 %   logic is shared with the other framework fluids and lives in
 %   thermoprops.fluids.frameworkFluid.  This wrapper only supplies nitrogen's

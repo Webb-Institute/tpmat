@@ -1,5 +1,5 @@
 classdef tFluidState < matlab.unittest.TestCase
-% tFluidState  Tests for the FluidState full-state struct entry point (TASK-031).
+% tFluidState  Tests for the FluidState full-state struct entry point.
 %
 %   FluidState(inputKey1, v1, inputKey2, v2, fluidName[, unitSystem]) returns a
 %   struct with fields T,P,D,H,S,U,C,Q resolved at one state point. Each field
@@ -70,7 +70,7 @@ classdef tFluidState < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % Unit system (per-call 7th argument; TASK-036)
+        % Unit system (per-call 7th argument)
         % =====================================================================
 
         function testUSCSRoundTrip(tc)
@@ -107,7 +107,7 @@ classdef tFluidState < matlab.unittest.TestCase
         end
 
         function testLegacyUSCSValueRejected(tc)
-            % TASK-045: the renamed value is "US"; the old "USCS" spelling is a
+            % The renamed value is "US"; the old "USCS" spelling is a
             % clean break and must raise InvalidUnitSystem like FluidProps.
             tc.verifyError(@() FluidState("T", 500, "P", 1e6, "Water", "USCS"), ...
                 "ThermoPropsMAT:InvalidUnitSystem");
@@ -121,7 +121,7 @@ classdef tFluidState < matlab.unittest.TestCase
         end
 
         % =====================================================================
-        % (T,P) single-phase fast path (registry singlePhaseStateFn; TASK-032)
+        % (T,P) single-phase fast path (registry singlePhaseStateFn)
         % =====================================================================
 
         function testFastPathCO2MatchesFluidProps(tc)

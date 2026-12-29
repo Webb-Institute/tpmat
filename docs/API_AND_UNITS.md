@@ -19,7 +19,7 @@ selects the unit system for that call:
 FluidProps(Output, Name1, Prop1, Name2, Prop2, FluidName [, UnitSystem])
 ```
 
-#### Per-call unit system (7th argument, TASK-036)
+#### Per-call unit system (7th argument)
 
 The optional 7th argument `unitSystem` is `"SI"` (default) or `"US"` and applies
 to **that call only**. When omitted, `FluidProps` operates in **SI regardless of
@@ -37,7 +37,7 @@ In the U.S. customary example, `T` is degrees Rankine (degR), `P` is psia, and
 returned `H` is Btu/lbm. An invalid `unitSystem` (not `"SI"` or `"US"`) raises
 `ThermoPropsMAT:InvalidUnitSystem`.
 
-> **Value rename (TASK-045, owner-requested 2026-06-30):** the U.S. customary
+> **Value rename (2026-06-30):** the U.S. customary
 > unit-system value is `"US"` (was `"USCS"`). `"USCS"` is a clean break at the
 > call boundary — it now raises `ThermoPropsMAT:InvalidUnitSystem` like any other
 > unrecognized value. The one exception is back-compat config reading: a
@@ -61,7 +61,7 @@ h = PropsSI("H", "T", 500, "P", 1.0e6, "Water");   % always SI in/out
 ```
 
 The relaxation of the original "primary entry point is `PropsSI`" requirement is
-owner-authorized (2026-06-18, TASK-035).
+owner-authorized (2026-06-18).
 
 ### Public-boundary behavior
 
@@ -69,9 +69,9 @@ owner-authorized (2026-06-18, TASK-035).
 - Keys shall be case-insensitive after normalization.
 - The public entry point shall not expose internal model/backend files.
 - A valid but unimplemented query shall fail clearly rather than silently approximate.
-- `inputValue1`/`inputValue2` accept a scalar or equal-length column vector (TASK-030); `FluidProps` returns a matching scalar or column vector. `outputKey`, the input keys, and `fluidName` remain scalar. The `PropsSI` alias forwards vector inputs unchanged.
+- `inputValue1`/`inputValue2` accept a scalar or equal-length column vector; `FluidProps` returns a matching scalar or column vector. `outputKey`, the input keys, and `fluidName` remain scalar. The `PropsSI` alias forwards vector inputs unchanged.
 
-### Multi-property state — `FluidState` (TASK-031)
+### Multi-property state — `FluidState`
 
 `FluidState` returns every supported property at one state point as a struct, so a
 caller reads many properties from a single call rather than one `FluidProps` call
@@ -103,7 +103,7 @@ config = PropsConfig("get")
 PropsConfig("setUnitSystem", "SI")
 PropsConfig("setUnitSystem", "US")
 PropsConfig("reset")
-PropsConfig("setCache", true)      % enable memoization (TASK-034; default ON since 2026-06-30)
+PropsConfig("setCache", true)      % enable memoization (default ON since 2026-06-30)
 PropsConfig("setCache", false)     % disable memoization
 enabled = PropsConfig("getCache")  % current flag (logical)
 PropsConfig("clearCache")          % empty the result cache, keep the flag
@@ -135,14 +135,14 @@ Behavior:
 - Invalid or unreadable config: throw `ThermoPropsMAT:ConfigReadFailure` with repair/reset guidance.
 - `PropsConfig("reset")`: restore default SI behavior, clear persistent cached configuration, and empty the result cache.
 - A MATLAB `persistent` variable may cache config in a session, but JSON provides cross-session persistence.
-- **Read-only `prefdir` (TASK-044 portability note):** property *queries* (`FluidProps`/`PropsSI`/`FluidState`) never require write access to `prefdir` — a missing `config.json` falls back to the SI default with no file written. Only an explicit `PropsConfig` setter (`setUnitSystem`, `setCache`, `reset`) writes to disk, so the library works on a read-only `prefdir` as long as the caller does not invoke a setter.
+- **Read-only `prefdir` (portability note):** property *queries* (`FluidProps`/`PropsSI`/`FluidState`) never require write access to `prefdir` — a missing `config.json` falls back to the SI default with no file written. Only an explicit `PropsConfig` setter (`setUnitSystem`, `setCache`, `reset`) writes to disk, so the library works on a read-only `prefdir` as long as the caller does not invoke a setter.
 
-### Memoization cache (TASK-034)
+### Memoization cache
 
 A fixed-capacity LRU cache (`thermoprops.cache`, 256 entries) memoizes
 repeated identical property lookups for iterative callers (e.g. a cycle
 solver re-evaluating one operating point). **Default ON since 2026-06-30**
-(TASK-034 originally shipped it opt-in/default-off; the owner switched the
+(it originally shipped opt-in/default-off; the owner switched the
 default after release-prep review).
 
 - Disabled via `PropsConfig("setCache", false)`; the `cacheEnabled` flag
@@ -175,8 +175,6 @@ Configured external/user units
 Model modules must never embed user unit-mode logic. Models accept SI and return SI.
 
 ## 4. Initial key and unit table
-
-Approve this table before TASK-002 is marked `READY`.
 
 | Key | Meaning | SI internal/user unit in SI mode | USCS user-boundary unit | Notes |
 |---|---|---:|---:|---|
@@ -329,7 +327,7 @@ triple point to the critical point:
   where the two density roots cannot be separated, raise
   `ThermoPropsMAT:OutOfRange`.
 
-## 4f. Air — Lemmon-2000 pseudo-pure Helmholtz EOS (TASK-009)
+## 4f. Air — Lemmon-2000 pseudo-pure Helmholtz EOS
 
 `"Air"` (alias `"R729"`) is implemented as a data-driven multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -356,7 +354,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
   recorded in `airData` for traceability. The molar EOS itself is the
   verbatim publication transcription.
 
-## 4g. Fluid-agnostic input-pair inversion layer (TASK-011)
+## 4g. Fluid-agnostic input-pair inversion layer
 
 `thermoprops.inversion.solvePair` generalizes the anchored 1-D and two-unknown
 2-D inversion machinery proven inside Water/IF97 (§4c/§4d) so that no future
@@ -370,7 +368,7 @@ two-phase exclusion interval; the layer recovers the state by bracketed
   mixture states; a constraint value that falls inside a fluid's two-phase
   region finds no single-phase root and raises `ThermoPropsMAT:OutOfRange`.
   The generic saturation/two-phase handoff (quality output, `(P,Q)`/`(T,Q)`)
-  is added with the first full-dome framework fluid (TASK-012).
+  is provided by the full-dome framework fluids (§4h onward).
 - **Branch conventions match §4c:** at fixed `T` the liquid branch (above the
   bubble/saturation pressure) is searched first, so e.g. `(T,H)` resolves to
   the compressed-liquid pressure where liquid and gas values could both
@@ -388,7 +386,7 @@ two-phase exclusion interval; the layer recovers the state by bracketed
   IF97-specific dome handoff) remains in `WaterIF97.m`; consolidating it onto
   this layer is a separate owner decision.
 
-## 4h. Nitrogen — Span-2000 pure-fluid Helmholtz EOS (TASK-012)
+## 4h. Nitrogen — Span-2000 pure-fluid Helmholtz EOS
 
 `"Nitrogen"` (aliases `"N2"`, `"R728"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -441,13 +439,13 @@ unlike pseudo-pure Air it supports vapor quality and two-phase mixtures.
   journal PDF.  Because the native model and the reference fixtures then use
   identical constants, native output agrees with the fixtures to ~1e-5 with no
   datum offset.  This is the accepted policy going forward and **intentionally
-  differs from the Air precedent** (TASK-009, which transcribed the journal PDF
+  differs from the Air precedent** (§4f, which transcribed the journal PDF
   and reconciled molar mass / datum separately, then validated against
   independent paper-table anchors).  The journal citation remains the
   authoritative *scientific* basis; CoolProp's data is the transcription
   *channel* for the exact pinned numbers.
 
-## 4i. Carbon dioxide — Span-Wagner-1996 pure-fluid Helmholtz EOS (TASK-013)
+## 4i. Carbon dioxide — Span-Wagner-1996 pure-fluid Helmholtz EOS
 
 `"CarbonDioxide"` (aliases `"CO2"`, `"R744"`) is implemented as a
 multiparameter Helmholtz-energy EOS (`thermoprops.helmholtz` engine +
@@ -499,7 +497,7 @@ mixtures).
   cases: 296–316 K, 6.6–10 MPa, the top of the dome, and four states just
   outside; held to 1e-6).
 
-## 4j. Ammonia — Gao-2020 pure-fluid Helmholtz EOS (TASK-014)
+## 4j. Ammonia — Gao-2020 pure-fluid Helmholtz EOS
 
 `"Ammonia"` (aliases `"NH3"`, `"R717"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -509,7 +507,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 Nitrogen and CO₂ it is a full-dome framework fluid (true saturation line, vapor
 quality, two-phase mixtures).
 
-- **First user of the GaoB residual term family (TASK-020).** The pinned
+- **First user of the GaoB residual term family.** The pinned
   CoolProp EOS carries two `ResidualHelmholtzGaoB` terms alongside the
   power/exponential and Gaussian families.  All three families are evaluated, so
   the EOS is **complete** — unlike CO₂ there is **no omitted-term exclusion
@@ -547,7 +545,7 @@ quality, two-phase mixtures).
 - **Reference backend:** CoolProp `"HEOS::Ammonia"` (CoolProp 7.2.0), fixture
   `tests/fixtures/ammonia_gao2020_reference.json` (145 cases), ≤ 1 % band.
 
-## 4k. Propane — Lemmon-2009 pure-fluid Helmholtz EOS (TASK-015)
+## 4k. Propane — Lemmon-2009 pure-fluid Helmholtz EOS
 
 `"Propane"` (aliases `"R290"`, `"C3H8"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -555,7 +553,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 `thermoprops.fluids.frameworkFluid`), basis: Lemmon, McLinden & Wagner (2009),
 J. Chem. Eng. Data 54(12), 3141–3180.  Like Nitrogen, CO₂ and Ammonia it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), and it is the first data-only refrigerant added on the TASK-021
+mixtures), and it is the first data-only refrigerant added on the shared
 driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
@@ -598,7 +596,7 @@ driver.
 - **Reference backend:** CoolProp `"HEOS::n-Propane"` (CoolProp 7.2.0), fixture
   `tests/fixtures/propane_lemmon2009_reference.json` (145 cases), ≤ 1 % band.
 
-## 4l. Isobutane — Bücker-Wagner-2006 pure-fluid Helmholtz EOS (TASK-016)
+## 4l. Isobutane — Bücker-Wagner-2006 pure-fluid Helmholtz EOS
 
 `"Isobutane"` (aliases `"R600a"`, `"IsoButane"`) is implemented as a
 multiparameter Helmholtz-energy EOS (`thermoprops.helmholtz` engine +
@@ -606,7 +604,7 @@ coefficient data in `thermoprops.fluids.isobutaneData`, evaluated through the
 shared full-dome driver `thermoprops.fluids.frameworkFluid`), basis: Bücker &
 Wagner (2006), J. Phys. Chem. Ref. Data 35(2), 929–1019.  Like Propane it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures) added as a data-only refrigerant on the TASK-021 driver.
+mixtures) added as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential (23 terms) and Gaussian (2 terms) families (no GaoB, no
@@ -651,7 +649,7 @@ mixtures) added as a data-only refrigerant on the TASK-021 driver.
   `tests/fixtures/isobutane_buckerwagner2006_reference.json` (145 cases),
   ≤ 1 % band.
 
-## 4m. R134a — Tillner-Roth-Baehr-1994 pure-fluid Helmholtz EOS (TASK-017)
+## 4m. R134a — Tillner-Roth-Baehr-1994 pure-fluid Helmholtz EOS
 
 `"R134a"` (alias `"HFC134a"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -659,7 +657,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 `thermoprops.fluids.frameworkFluid`), basis: Tillner-Roth & Baehr (1994),
 J. Phys. Chem. Ref. Data 23(5), 657–729.  Like the other refrigerants it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), added as a data-only refrigerant on the TASK-021 driver.
+mixtures), added as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (21 terms; no Gaussian, no GaoB, no nonanalytic
@@ -696,8 +694,8 @@ mixtures), added as a data-only refrigerant on the TASK-021 driver.
   conservatively at 373.8 K; saturation/two-phase queries above it (the thin
   ~0.4 K / ~0.034 MPa near-critical sliver) raise `ThermoPropsMAT:OutOfRange`.
   This is a **wider near-critical exclusion than the other framework fluids**
-  and is the implementer's proposal per TASK-017 (owner may direct a tighter
-  cap or an engine-level near-critical saturation improvement).  Single-phase
+  and could be narrowed later with a tighter cap or an engine-level
+  near-critical saturation improvement.  Single-phase
   forward `(T,P)` is unaffected throughout `169.85–455 K` — states above 373.8 K
   route through the robust monotonic supercritical density branch.
 - **Validity (Tillner-Roth-Baehr 1994 / CoolProp range):**
@@ -723,7 +721,7 @@ mixtures), added as a data-only refrigerant on the TASK-021 driver.
 - **Reference backend:** CoolProp `"HEOS::R134a"` (CoolProp 7.2.0), fixture
   `tests/fixtures/r134a_tillnerroth1994_reference.json` (130 cases), ≤ 1 % band.
 
-## 4n. R32 — Tillner-Roth-Yokozeki-1997 pure-fluid Helmholtz EOS (TASK-018)
+## 4n. R32 — Tillner-Roth-Yokozeki-1997 pure-fluid Helmholtz EOS
 
 `"R32"` (alias `"HFC32"`) is implemented as a multiparameter Helmholtz-energy
 EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -731,7 +729,7 @@ EOS (`thermoprops.helmholtz` engine + coefficient data in
 `thermoprops.fluids.frameworkFluid`), basis: Tillner-Roth & Yokozeki (1997),
 J. Phys. Chem. Ref. Data 26(6), 1273–1328.  Like the other refrigerants it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), added as a data-only refrigerant on the TASK-021 driver.
+mixtures), added as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (19 terms; no Gaussian, no GaoB, no nonanalytic
@@ -785,7 +783,7 @@ mixtures), added as a data-only refrigerant on the TASK-021 driver.
   `tests/fixtures/r32_tillnerrothyokozeki1997_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4o. R1234yf — Richter-McLinden-Lemmon-2011 pure-fluid Helmholtz EOS (TASK-019)
+## 4o. R1234yf — Richter-McLinden-Lemmon-2011 pure-fluid Helmholtz EOS
 
 `"R1234yf"` (alias `"HFO1234yf"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -793,7 +791,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 `thermoprops.fluids.frameworkFluid`), basis: Richter, McLinden & Lemmon (2011),
 J. Chem. Eng. Data 56(7), 3254–3264.  Like the other refrigerants it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), added as a data-only refrigerant on the TASK-021 driver.
+mixtures), added as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses power/exponential
   (10 terms) and Gaussian (5 terms) families only (no GaoB, no nonanalytic
@@ -849,7 +847,7 @@ mixtures), added as a data-only refrigerant on the TASK-021 driver.
   `tests/fixtures/r1234yf_richtermclindenlemmon2011_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4p. R22 — Kamei-Beyerlein-Jacobsen-1995 pure-fluid Helmholtz EOS (TASK-024)
+## 4p. R22 — Kamei-Beyerlein-Jacobsen-1995 pure-fluid Helmholtz EOS
 
 `"R22"` (alias `"HCFC22"`) is implemented as a multiparameter Helmholtz-energy
 EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -858,7 +856,7 @@ EOS (`thermoprops.helmholtz` engine + coefficient data in
 (1995), Int. J. Thermophys. 16(5), 1155-1164 (CoolProp BibTeX
 `Kamei-IJT-1995`).  Like the other refrigerants it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), added as a data-only refrigerant on the TASK-021 driver.
+mixtures), added as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (35 terms; no Gaussian, no GaoB, no nonanalytic
@@ -925,7 +923,7 @@ mixtures), added as a data-only refrigerant on the TASK-021 driver.
   `tests/fixtures/r22_kameibeyerleinjacobsen1995_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4q. R12 — Marx-Pruss-Wagner-1992 pure-fluid Helmholtz EOS (TASK-025)
+## 4q. R12 — Marx-Pruss-Wagner-1992 pure-fluid Helmholtz EOS
 
 `"R12"` (alias `"CFC12"`) is implemented as a multiparameter Helmholtz-energy
 EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -934,7 +932,7 @@ EOS (`thermoprops.helmholtz` engine + coefficient data in
 Fortschritt-Berichte, Reihe 19, Nr. 57 (CoolProp BibTeX `Marx-BOOK-1992`).  Like
 the other refrigerants it is a full-dome framework fluid (true saturation line,
 vapor quality, two-phase mixtures), added as a data-only refrigerant on the
-TASK-021 driver.
+shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (22 terms; no Gaussian, no GaoB, no nonanalytic
@@ -993,7 +991,7 @@ TASK-021 driver.
   `tests/fixtures/r12_marxprusswagner1992_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4r. R143a — Lemmon-Jacobsen-2000 pure-fluid Helmholtz EOS (TASK-026)
+## 4r. R143a — Lemmon-Jacobsen-2000 pure-fluid Helmholtz EOS
 
 `"R143a"` (alias `"HFC143a"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -1002,7 +1000,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 Chem. Ref. Data 29(4), 521-552 (CoolProp BibTeX `LemmonJacobsen-JPCRD-2000`).
 Like the other refrigerants it is a full-dome framework fluid (true saturation
 line, vapor quality, two-phase mixtures), added as a data-only refrigerant on
-the TASK-021 driver.
+the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (17 terms; no Gaussian, no GaoB, no nonanalytic
@@ -1070,7 +1068,7 @@ the TASK-021 driver.
   `tests/fixtures/r143a_lemmonjacobsen2000_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4s. R152a — Outcalt-McLinden-1996 pure-fluid Helmholtz EOS (TASK-027)
+## 4s. R152a — Outcalt-McLinden-1996 pure-fluid Helmholtz EOS
 
 `"R152a"` (alias `"HFC152a"`) is implemented as a multiparameter
 Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -1079,7 +1077,7 @@ Helmholtz-energy EOS (`thermoprops.helmholtz` engine + coefficient data in
 Chem. Ref. Data 25(2), 605-636 (CoolProp BibTeX `Outcalt-JPCRD-1996-R152A`).
 Like the other refrigerants it is a full-dome framework fluid (true saturation
 line, vapor quality, two-phase mixtures), added as a data-only refrigerant on
-the TASK-021 driver.
+the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses only
   power/exponential terms (40 terms, with `d`/`t` exponents that may be
@@ -1149,7 +1147,7 @@ the TASK-021 driver.
   `tests/fixtures/r152a_outcaltmclinden1996_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4t. R1234ze(E) — Thol-Lemmon-2016 pure-fluid Helmholtz EOS (TASK-028)
+## 4t. R1234ze(E) — Thol-Lemmon-2016 pure-fluid Helmholtz EOS
 
 `"R1234ze(E)"` (aliases `"R1234zeE"`, `"HFO1234ze(E)"`) is implemented as a
 multiparameter Helmholtz-energy EOS (`thermoprops.helmholtz` engine +
@@ -1158,7 +1156,7 @@ shared full-dome driver `thermoprops.fluids.frameworkFluid`), basis: Thol &
 Lemmon (2016), Int. J. Thermophys. 37, 28 (CoolProp BibTeX
 `Thol-IJT-2016-R1234zeE`).  Like the other refrigerants it is a full-dome
 framework fluid (true saturation line, vapor quality, two-phase mixtures), added
-as a data-only refrigerant on the TASK-021 driver.
+as a data-only refrigerant on the shared driver.
 
 - **Complete EOS — no exclusion band.** The residual uses power/exponential
   (10 terms) and Gaussian (6 terms) families only (no GaoB, no nonanalytic
@@ -1218,7 +1216,7 @@ as a data-only refrigerant on the TASK-021 driver.
   `tests/fixtures/r1234ze_thollemmon2016_reference.json` (130 cases),
   ≤ 1 % band.
 
-## 4u. R23 — Penoncello-2003 pure-fluid Helmholtz EOS (TASK-037)
+## 4u. R23 — Penoncello-2003 pure-fluid Helmholtz EOS
 
 `"R23"` (alias `"HFC23"`) is implemented as a multiparameter Helmholtz-energy
 EOS (`thermoprops.helmholtz` engine + coefficient data in
@@ -1227,7 +1225,7 @@ EOS (`thermoprops.helmholtz` engine + coefficient data in
 Shan (2003), "A Fundamental Equation for Trifluoromethane (R-23)", J. Phys.
 Chem. Ref. Data 32(4), 1473–1499.  Like the other refrigerants it is a
 full-dome framework fluid (true saturation line, vapor quality, two-phase
-mixtures), added as a data-only refrigerant on the TASK-021 driver.
+mixtures), added as a data-only refrigerant on the shared driver.
 Trifluoromethane (CHF₃) is a common very-low-temperature / cascade refrigerant
 and R503 component.
 
@@ -1252,7 +1250,7 @@ and R503 component.
   its fluid JSON, so no solid-region guard is applied (the driver's melting
   guard is skipped when a fluid declares no `melt` data); the validity envelope
   still bounds the box.  The low triple-point temperature (118.02 K) is handled
-  by the TASK-024 saturation-convergence robustness fix already in the shared
+  by the saturation-convergence robustness fix already in the shared
   engine.
 - **Input pairs:** `(T,P)` forward; `(P,Q)`/`(T,Q)` saturation & two-phase
   mixtures over the full saturation line; anchored pairs (`T` or `P` plus one of
@@ -1432,7 +1430,7 @@ This matches CoolProp `"IF97::Water"` exactly, so no offset correction is needed
 | Source | CoolProp 7.2.0 `"HEOS::Air"` default datum; NBP fixed point from Lemmon et al. (2000) |
 
 This is the CoolProp `"HEOS::Air"` **default** datum, so native output and
-fixtures agree with no offset (TASK-009 owner decision 3). Note it differs
+fixtures agree with no offset. Note it differs
 from the publication's tabulated ideal-gas fixed-point values
 (h₀ = 8649.34 J/mol, s₀ = 194.0 J/(mol·K) at 298.15 K, 101.325 kPa); the
 native model applies a recorded datum shift (constants and derivation in

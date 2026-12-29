@@ -130,7 +130,7 @@ function data = propaneData()
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % Compressed-liquid molar density to 1 GPa peaks near ~20000 mol/m^3
     % (measured against CoolProp), well under the cap.
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.  Dense profiling point 400 K / 30 MPa: iterations 12 -> 8.

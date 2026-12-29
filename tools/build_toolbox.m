@@ -3,7 +3,7 @@ function builtFile = build_toolbox(outputFile)
 %
 %   build_toolbox()
 %       Builds ThermoPropsMAT.mltbx in the repository root from the committed
-%       ThermoPropsMAT.prj toolbox-packaging project (TASK-010).
+%       ThermoPropsMAT.prj toolbox-packaging project.
 %
 %   build_toolbox(outputFile)
 %       Writes the .mltbx to outputFile instead (a ".mltbx" extension is
@@ -19,11 +19,10 @@ function builtFile = build_toolbox(outputFile)
 %   The .mltbx is a release artifact (it is NOT committed; see .gitignore).
 %   The committed source of truth is ThermoPropsMAT.prj.
 %
-%   Packaged contents (per the owner decisions in TASKS.md TASK-010 and
-%   docs/release/DISTRIBUTION_SCOPING_0_1.md): the tpmat/ library, examples/,
+%   Packaged contents: the tpmat/ library, examples/,
 %   docs/USER_GUIDE.md, README.md, and LICENSE. The MATLAB path added on
 %   install is the tpmat/ library and examples/ folders. Dev-only assets
-%   (tests/, prompts/, tools/, dev docs) are excluded by the project's
+%   (tests/, tools/, docs/API_AND_UNITS.md) are excluded by the project's
 %   exclusion filters.
 %
 %   The toolbox image is docs/assets/thermopropsmat_icon.png and the toolbox

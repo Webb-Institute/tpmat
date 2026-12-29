@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 audit_native_vs_coolprop.py
-Development-only native-vs-CoolProp deviation audit & band-sizing helper (TASK-023).
+Development-only native-vs-CoolProp deviation audit & band-sizing helper.
 
 Reads a native (T,P) grid produced by tests/export_native_grid.m (the raw
 native Helmholtz EOS surface, with the fluid wrapper's exclusion-band and
@@ -148,7 +148,7 @@ def main(argv=None):
     drivers = sorted({f[2] for f in flagged})
     print(f"  driven by: {', '.join(drivers)}")
     print("\nNOTE: a proposed band is EVIDENCE ONLY; it must be owner-approved "
-          "before being encoded in the fluid data file (per TASK-023).")
+          "before being encoded in the fluid data file.")
 
     # Show the few worst offenders for the record.
     flagged.sort(key=lambda f: f[3], reverse=True)

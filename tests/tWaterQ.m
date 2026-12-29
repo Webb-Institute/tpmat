@@ -1,5 +1,5 @@
 classdef tWaterQ < matlab.unittest.TestCase
-% tWaterQ  Validation tests for (H,P) -> vapor quality Q (TASK-005).
+% tWaterQ  Validation tests for (H,P) -> vapor quality Q.
 %
 %   The new path computes Q = (H - h_f)/(h_g - h_f) at a given pressure using
 %   the existing Region 4 saturation endpoints.  Validation reuses the approved
@@ -106,14 +106,14 @@ classdef tWaterQ < matlab.unittest.TestCase
         end
 
         function testAboveBandSinglePhaseQIsNaN(tc)
-            % Post-TASK-006: P above the two-phase band (16.529 MPa) is resolved
+            % P above the two-phase band (16.529 MPa) is resolved
             % as a single-phase state, so the quality output is NaN (not error).
             tc.verifyTrue(isnan(PropsSI("Q", "H", 1.5e6, "P", 20e6, "Water")), ...
                 "Single-phase (H,P) above the two-phase band should give NaN Q.");
         end
 
         % -----------------------------------------------------------------
-        % 6. (H,P) with a non-Q output is now supported (TASK-006): a two-phase
+        % 6. (H,P) with a non-Q output is now supported: a two-phase
         %    H at P returns the saturation temperature.
         % -----------------------------------------------------------------
         function testNonQOutputTwoPhaseT(tc)

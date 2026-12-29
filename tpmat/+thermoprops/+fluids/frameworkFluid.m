@@ -123,7 +123,7 @@ end
 
 % =========================================================================
 % Single-phase forward evaluation at (T,P) lives in the package helper
-% thermoprops.fluids.singlePhaseForward (TASK-032): the single source of truth
+% thermoprops.fluids.singlePhaseForward: the single source of truth
 % the inversion layer inverts and the (T,P) branch evaluates.  It applies the
 % envelope/band/melting guards and solves density once.
 % =========================================================================

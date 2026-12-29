@@ -1,15 +1,15 @@
 classdef tWaterUSCS < matlab.unittest.TestCase
-% tWaterUSCS  End-to-end USCS-mode integration tests for Water/IF97 (TASK-008).
+% tWaterUSCS  End-to-end USCS-mode integration tests for Water/IF97.
 %
 %   Exercises the one path the rest of the suite does not: the full chain
 %       FluidProps -> convertInputsToSI -> WaterIF97 -> convertOutputFromSI
 %   in USCS mode.  USCS is selected via FluidProps's per-call 7th argument
-%   (TASK-036); the SI-only PropsSI alias cannot reach this path.  tWaterIF97
+%  ; the SI-only PropsSI alias cannot reach this path.  tWaterIF97
 %   pins SI units in TestClassSetup, so the USCS
 %   boundary is unit-tested in isolation (tConversions) but never end-to-end
 %   through the model.  This class closes that gap.
 %
-%   Method (no new production code, no new fixtures — proposed decision #1):
+%   Method (no new production code, no new fixtures):
 %   reuse the approved CoolProp "IF97::Water" SI fixtures.  For each selected
 %   case,
 %     1. convert the SI fixture INPUTS to USCS units (convertOutputFromSI, the
@@ -21,11 +21,11 @@ classdef tWaterUSCS < matlab.unittest.TestCase
 %
 %   Because the USCS<->SI factors are exact rational ratios, the comparison's
 %   relative error equals the SI model-vs-fixture error plus ~1e-15 round-off;
-%   asserting at the fixture's 1% band (decision #3) is therefore appropriate.
+%   asserting at the fixture's 1% band is therefore appropriate.
 %   The density absolute tolerance (0.001 kg/m^3) is converted to USCS so the
 %   absolute check stays meaningful in lbm/ft^3.
 %
-%   Config hygiene (decision #4): the caller's unit system is saved, USCS is
+%   Config hygiene: the caller's unit system is saved, USCS is
 %   set for the class, and the original is restored on teardown so USCS mode
 %   does not leak into other test classes in the same runtests session.
 %

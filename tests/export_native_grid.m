@@ -6,7 +6,7 @@ function outPath = export_native_grid(fluidKey, opts)
 %
 %   Sweeps a (T,P) grid for one Helmholtz framework fluid and writes the native
 %   mass-basis properties (D,H,S,U,C) at each node to a JSON file, for the
-%   companion deviation audit tests/audit_native_vs_coolprop.py (TASK-023).
+%   companion deviation audit tests/audit_native_vs_coolprop.py.
 %
 %   This is DEVELOPMENT-ONLY tooling.  It is NOT called by any ordinary MATLAB
 %   test and contains no runtime dependency.  It deliberately evaluates the
@@ -92,7 +92,7 @@ function outPath = export_native_grid(fluidKey, opts)
 
     out.fluid        = canonical;
     out.backend      = backend;
-    out.generatedBy  = "export_native_grid.m (TASK-023)";
+    out.generatedBy  = "export_native_grid.m";
     out.note         = "Raw native Helmholtz EOS surface (wrapper band/melting " + ...
                        "guards bypassed) for tests/audit_native_vs_coolprop.py.";
     out.unitSystem   = "SI";

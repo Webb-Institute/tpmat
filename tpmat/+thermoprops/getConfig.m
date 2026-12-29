@@ -5,7 +5,7 @@ function config = getConfig(varargin)
 %       Returns a struct with fields:
 %         unitSystem   – "SI" (default) or "US"
 %         cacheEnabled – logical memoization flag (true by default since
-%                        2026-06-30; TASK-034 introduced it default-off, the
+%                        2026-06-30; it was introduced default-off, the
 %                        owner later switched the default to on)
 %
 %       The configuration file is read once per MATLAB session and cached in a
@@ -72,7 +72,7 @@ function config = getConfig(varargin)
 
     validSystems = ["SI", "US"];
     unitSys = string(s.unitSystem);
-    % Back-compat (TASK-045): the unit-system value was shortened "USCS" -> "US".
+    % Back-compat: the unit-system value was shortened "USCS" -> "US".
     % A config.json written by an older install may still hold the legacy "USCS";
     % accept it transparently and treat it as "US" so an in-place library upgrade
     % does not break an existing user. writeConfig only ever writes "US" going
@@ -91,7 +91,7 @@ function config = getConfig(varargin)
 
     config = struct("unitSystem", unitSys);
 
-    % Optional memoization flag (TASK-034); default true when absent from an
+    % Optional memoization flag; default true when absent from an
     % existing (e.g. pre-2026-06-30) config.json that predates the flag.
     config.cacheEnabled = true;
     if isfield(s, "cacheEnabled")

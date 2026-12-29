@@ -6,7 +6,7 @@ function data = ammoniaData()
 %   Returns the data struct consumed by the thermoprops.helmholtz engine for
 %   ammonia (R-717), a pure fluid with a true saturation line.  Ammonia is the
 %   first fluid to exercise the Gao "type-B" residual term family added to the
-%   engine in TASK-020 (its pinned CoolProp EOS carries two ResidualHelmholtzGaoB
+%   engine (its pinned CoolProp EOS carries two ResidualHelmholtzGaoB
 %   terms in addition to the power/exponential and Gaussian families).
 %
 %   Source basis
@@ -96,7 +96,7 @@ function data = ammoniaData()
     gauss.gamma = [1.036, 1.2777, 1.083, 1.2906, 0.928, 0.934, 0.919, 1.852, 1.05897, 1.05277];
     residual.gauss = gauss;
 
-    % Gao "type-B" terms (ResidualHelmholtzGaoB, TASK-020):
+    % Gao "type-B" terms (ResidualHelmholtzGaoB):
     %   N*delta^d*tau^t*exp( eta*(delta-eps)^2 + 1/(b + beta*(tau-gamma)^2) )
     gaoB.N     = [-1.6909858, 0.93739074];
     gaoB.d     = [1, 1];
@@ -136,7 +136,7 @@ function data = ammoniaData()
     % Density-solver bracket cap (numerical guard, not a physical claim).
     % Saturated-liquid molar density peaks near ~53000 mol/m^3 (triple point);
     % compressed liquid to 1 GPa stays well under the cap.
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.  Dense profiling point 450 K / 50 MPa: iterations 10 -> 8.

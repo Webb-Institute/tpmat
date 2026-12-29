@@ -148,7 +148,7 @@ function data = r12Data()
     % Compressed-liquid molar density to 200 MPa peaks under the cap: the cold
     % dense liquid at 116.099 K / 200 MPa is ~16206 mol/m^3 (measured against
     % CoolProp; rhoc ~ 4673 mol/m^3).
-    % Supercritical seed (TASK-033): thermoprops.helmholtz.densityTPsat brackets
+    % Supercritical seed: thermoprops.helmholtz.densityTPsat brackets
     % rho(T,P) for T>=Tc by two-sided geometric expansion around the ideal-gas
     % seed P/(R*T) instead of a wide [1e-9, rhoMax] bracket -- same root, fewer
     % fzero iterations.

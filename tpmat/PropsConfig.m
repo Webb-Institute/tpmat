@@ -25,9 +25,9 @@ function varargout = PropsConfig(action, value)
 %       caches.  Subsequent calls behave as on a fresh install.
 %
 %   PropsConfig("setCache", true | false)
-%       Enables or disables memoization of repeated identical property lookups
-%       (TASK-034).  Default is on (since 2026-06-30; TASK-034 originally
-%       shipped it default-off).  The flag is persisted to config.json.
+%       Enables or disables memoization of repeated identical property lookups.
+%       Default is on (since 2026-06-30; it originally shipped
+%       default-off).  The flag is persisted to config.json.
 %       Toggling it clears the in-memory result cache.
 %
 %   enabled = PropsConfig("getCache")
@@ -97,8 +97,7 @@ function varargout = PropsConfig(action, value)
             cfg = thermoprops.getConfig();
             cfg.unitSystem = value;
             thermoprops.writeConfig(cfg);
-            % A unit-system change invalidates the memoized SI results (per the
-            % TASK-034 owner decision).
+            % A unit-system change invalidates the memoized SI results.
             thermoprops.cache("clear");
             varargout = {};
 

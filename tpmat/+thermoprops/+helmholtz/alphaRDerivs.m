@@ -18,13 +18,13 @@ function [ar, ar_d, ar_dd, ar_t, ar_tt, ar_dt] = alphaRDerivs(data, delta, tau)
 %     l == 0 : polynomial      N * delta^d * tau^t
 %     l >= 1 : exponential     N * delta^d * tau^t * exp(-delta^l)
 %   Gaussian (bell-shaped) terms (optional; present only when data.residual
-%   carries the gauss substruct — TASK-012, Nitrogen):
+%   carries the gauss substruct, e.g. Nitrogen):
 %     G : N * delta^d * tau^t * exp(-eta*(delta-eps)^2 - beta*(tau-gamma)^2)
 %   The gauss substruct has equal-length arrays N, d, t, eta, eps, beta, gamma.
 %   Air (Lemmon 2000) has no Gaussian terms, so the substruct is absent and the
 %   Gaussian loop is skipped — that fluid is unaffected.
 %   Gao "type-B" terms (optional; present only when data.residual carries the
-%   gaoB substruct — TASK-020, for fluids whose pinned CoolProp EOS uses
+%   gaoB substruct, for fluids whose pinned CoolProp EOS uses
 %   ResidualHelmholtzGaoB, e.g. Ammonia/Gao-2023):
 %     B : N * delta^d * tau^t * exp( eta*(delta-eps)^2 + 1/(b + beta*(tau-gamma)^2) )
 %   Note the delta exponent factor uses +eta (eta is itself negative in the
